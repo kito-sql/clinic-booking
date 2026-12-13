@@ -1,16 +1,19 @@
 {% extends "booking/base.html" %}{% load i18n %}
 {% block content %}
 {% include "booking/_steps.html" %}
-<p class="back"><a href="{% url 'booking:start' %}">{% translate "Back" %}</a></p>
+{% url 'booking:start' as back_url %}{% include "booking/_back.html" with href=back_url %}
 <h1>{% translate "Choose a doctor" %}</h1>
-<p class="muted">{{ service.name }}</p>
-<ul class="choices">
-  <li><a class="choice choice-any" href="{% url 'booking:slots' service.pk 'any' %}">
-    <strong>{% translate "First available doctor" %}</strong>
-    <span class="muted">{% translate "Shows the most free times" %}</span>
+<p class="lead">{{ service.name }}</p>
+<ul class="list">
+  <li><a class="row row-first" href="{% url 'booking:slots' service.pk 'any' %}">
+    <span class="row-main"><strong>{% translate "First available doctor" %}</strong><span class="row-sub">{% translate "Shows the most free times" %}</span></span>
+    {% include "booking/_chev.html" %}
   </a></li>
   {% for provider in providers %}
-  <li><a class="choice" href="{% url 'booking:slots' service.pk provider.pk %}"><strong>{{ provider.display_name }}</strong></a></li>
+  <li><a class="row" href="{% url 'booking:slots' service.pk provider.pk %}">
+    <span class="row-main"><strong>{{ provider.display_name }}</strong></span>
+    {% include "booking/_chev.html" %}
+  </a></li>
   {% endfor %}
 </ul>
 {% endblock %}

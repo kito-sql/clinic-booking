@@ -10,16 +10,18 @@
 </div>
 <h2 class="h2">{% blocktranslate with day=chosen_day|date:"l j F" %}Times on {{ day }}{% endblocktranslate %}</h2>
 {% for label, slots in periods %}
-<h3 class="h3">{{ label }}</h3>
-<div class="times">
-  {% for slot in slots %}
-    {% if mode == "book" %}
-    <a class="time" dir="ltr" href="{% url 'booking:details' service.pk provider_key slot.start|date:'YmdHi' %}">{{ slot.start|time:"H:i" }}</a>
-    {% else %}
-    <a class="time" dir="ltr" href="?date={{ chosen_day|date:'Y-m-d' }}&amp;when={{ slot.start|date:'YmdHi' }}">{{ slot.start|time:"H:i" }}</a>
-    {% endif %}
-  {% endfor %}
-</div>
+<section class="period">
+  <h3 class="h3">{{ label }}</h3>
+  <div class="times">
+    {% for slot in slots %}
+      {% if mode == "book" %}
+      <a class="time" dir="ltr" href="{% url 'booking:details' service.pk provider_key slot.start|date:'YmdHi' %}">{{ slot.start|time:"H:i" }}</a>
+      {% else %}
+      <a class="time" dir="ltr" href="?date={{ chosen_day|date:'Y-m-d' }}&amp;when={{ slot.start|date:'YmdHi' }}">{{ slot.start|time:"H:i" }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
 {% endfor %}
 {% else %}
 <p class="msg">{% translate "No free times in the coming weeks. Please call the clinic." %}</p>

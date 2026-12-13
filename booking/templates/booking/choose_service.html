@@ -3,15 +3,16 @@
 {% include "booking/_steps.html" %}
 <h1>{% translate "What is your appointment for?" %}</h1>
 {% if services %}
-<ul class="choices">
+<ul class="list">
   {% for service in services %}
-  <li><a class="choice" href="{% url 'booking:provider' service.pk %}">
-    <strong>{{ service.name }}</strong>
-    <span class="muted">{% blocktranslate count minutes=service.duration_minutes %}{{ minutes }} minute{% plural %}{{ minutes }} minutes{% endblocktranslate %}</span>
+  <li><a class="row" href="{% url 'booking:provider' service.pk %}">
+    <span class="row-main"><strong>{{ service.name }}</strong></span>
+    <span class="row-meta">{% blocktranslate count minutes=service.duration_minutes %}{{ minutes }} minute{% plural %}{{ minutes }} minutes{% endblocktranslate %}</span>
+    {% include "booking/_chev.html" %}
   </a></li>
   {% endfor %}
 </ul>
 {% else %}
-<p>{% translate "Online booking is not available at the moment. Please call the clinic." %}</p>
+<p class="msg">{% translate "Online booking is not available at the moment. Please call the clinic." %}</p>
 {% endif %}
 {% endblock %}

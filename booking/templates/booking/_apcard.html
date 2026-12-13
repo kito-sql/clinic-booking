@@ -1,0 +1,12 @@
+{# The appointment as the clinic's appointment card: date tile + time + details. Needs: when, and optionally service, provider, patient_name, status_label, cancelled #}
+<div class="apcard{% if cancelled %} is-cancelled{% endif %}">
+  <div class="apcard-date" aria-hidden="true">
+    <span class="d-dow">{{ when|date:"D" }}</span><span class="d-num">{{ when|date:"j" }}</span><span class="d-mon">{{ when|date:"M" }}</span>
+  </div>
+  <div class="apcard-body">
+    <p class="apcard-when"><span class="visually-hidden">{{ when|date:"l j F Y" }}, </span><span class="apcard-time" dir="ltr">{{ when|time:"H:i" }}</span> <span class="apcard-day">{{ when|date:"l j F" }}</span></p>
+    {% if service or provider %}<p class="apcard-what">{% if service %}{{ service.name }}{% endif %}{% if service and provider %} · {% endif %}{% if provider %}{{ provider.display_name }}{% endif %}</p>{% endif %}
+    {% if patient_name %}<p class="apcard-who">{{ patient_name }}</p>{% endif %}
+    {% if status_label %}<p class="apcard-status">{{ status_label|capfirst }}</p>{% endif %}
+  </div>
+</div>

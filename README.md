@@ -145,6 +145,7 @@ The compiled `.mo` files are committed, so a deployment needs no extra step.
 | `patients/` | `Patient` (name, phone, SMS language) |
 | `scheduling/` | doctors, services, weekly availability, time off, appointments (with the double-booking constraint), slot engine (`slots.py`), booking operations (`services.py`), patient-link tokens, reception calendar |
 | `booking/` | public booking pages and patient links (templates in `booking/templates/booking/`) |
+| `DESIGN.md`, `PRODUCT.md` | visual system (colours, components, rules) and the design brief; read before changing any page |
 | `messaging/` | SMS reminders: rules, outbox, planner (`planner.py`), SMS wording (`texts.py`), dispatcher, channels (`channels/`: console, generic HTTP gateway, WhatsApp placeholder) |
 
 ## Dependencies

@@ -10,23 +10,27 @@
 {% endblock %}
 {% block content %}
 <div class="cal-bar">
-  <a class="button" href="?view={{ mode }}&amp;date={{ prev_day|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}">‹</a>
-  <a class="button" href="?view={{ mode }}&amp;date={{ today|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}">{% translate "Today" %}</a>
-  <a class="button" href="?view={{ mode }}&amp;date={{ next_day|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}">›</a>
+  <nav class="cal-nav" aria-label="{% translate 'Change day' %}">
+    <a href="?view={{ mode }}&amp;date={{ prev_day|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}" aria-label="{% translate 'Previous' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <a href="?view={{ mode }}&amp;date={{ today|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}">{% translate "Today" %}</a>
+    <a href="?view={{ mode }}&amp;date={{ next_day|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}" aria-label="{% translate 'Next' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+  </nav>
   <strong class="cal-title">{% if mode == "day" %}{{ day|date:"l j F Y" }}{% else %}{% translate "Week of" %} {{ columns.0.day|date:"j F Y" }}{% endif %}</strong>
   <form method="get" class="cal-form">
-    <input type="date" name="date" value="{{ day|date:'Y-m-d' }}">
-    <select name="view">
+    <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" aria-label="{% translate 'Date' %}">
+    <select name="view" aria-label="{% translate 'View' %}">
       <option value="day"{% if mode == "day" %} selected{% endif %}>{% translate "Day (all doctors)" %}</option>
       <option value="week"{% if mode == "week" %} selected{% endif %}>{% translate "Week (one doctor)" %}</option>
     </select>
-    <select name="provider">
+    <select name="provider" aria-label="{% translate 'Doctor' %}">
       {% for p in providers %}<option value="{{ p.pk }}"{% if p == provider %} selected{% endif %}>{{ p.display_name }}</option>{% endfor %}
     </select>
     <button type="submit" class="button">{% translate "Show" %}</button>
   </form>
-  <a class="button" href="{% url 'admin:scheduling_appointment_print_day' %}?date={{ day|date:'Y-m-d' }}{% if mode == "week" and provider %}&amp;provider={{ provider.pk }}{% endif %}" target="_blank" rel="noopener">{% translate "Print day list" %}</a>
-  {% if can_add %}<a class="button default" href="{{ quick_url }}?date={{ day|date:'Y-m-d' }}&amp;source=walk_in">{% translate "+ Walk-in" %}</a>{% endif %}
+  <div class="cal-actions">
+    <a class="button" href="{% url 'admin:scheduling_appointment_print_day' %}?date={{ day|date:'Y-m-d' }}{% if mode == "week" and provider %}&amp;provider={{ provider.pk }}{% endif %}" target="_blank" rel="noopener">{% translate "Print day list" %}</a>
+    {% if can_add %}<a class="button default" href="{{ quick_url }}?date={{ day|date:'Y-m-d' }}&amp;source=walk_in">{% translate "+ Walk-in" %}</a>{% endif %}
+  </div>
 </div>
 
 {% if columns %}
@@ -40,7 +44,7 @@
   </tr></thead>
   <tbody>
   {% for row, cells in grid %}
-    <tr>
+    <tr{% if row|time:"i" == "00" %} class="hour"{% endif %}>
       <th class="cal-time">{{ row|time:"H:i" }}</th>
       {% for cell in cells %}
         {% if cell.kind == "block" %}

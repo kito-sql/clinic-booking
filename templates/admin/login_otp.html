@@ -1,7 +1,8 @@
 {% extends "admin/login.html" %}
 {% load i18n %}
-{# Same as Django's admin login, plus an optional authenticator-code field (core/otp.py). #}
+{# Django's admin login plus an optional authenticator-code field (core/otp.py). Styled in admin_theme.css. #}
 {% block content %}
+<h1 class="staff-hello">{% translate "Staff sign-in" %}</h1>
 {% if form.errors and not form.non_field_errors %}
 <p class="errornote">
 {% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
@@ -38,5 +39,6 @@ If two-factor authentication is required for your account, ask the administrator
     <input type="submit" value="{% translate 'Log in' %}">
   </div>
 </form>
+<p class="staff-note">{% translate "Sign-ins are recorded in the audit log." %}</p>
 </div>
 {% endblock %}

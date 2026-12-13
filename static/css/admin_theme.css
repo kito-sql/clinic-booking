@@ -1,0 +1,216 @@
+/* Staff dashboard theme (Django admin). Only Django's own CSS variables and a few layout rules:
+   the admin's templates and controls stay standard. Palette: see DESIGN.md. */
+
+html[data-theme="light"],
+:root {
+  --primary: #4f6f60;            /* module captions (white text on it) */
+  --secondary: #2e4038;          /* header bar */
+  --accent: #e9dfc3;             /* clinic name in the header */
+  --primary-fg: #fff;
+
+  --body-fg: #1f2a24;
+  --body-bg: #fcfcfa;
+  --body-quiet-color: #5a665e;
+  --body-medium-color: #3a463f;
+  --body-loud-color: #121a15;
+
+  --header-color: #dfe5de;
+  --header-branding-color: var(--accent);
+  --header-bg: var(--secondary);
+  --header-link-color: #fff;
+
+  --breadcrumbs-fg: #5a665e;
+  --breadcrumbs-link-fg: #2d5f7a;
+  --breadcrumbs-bg: #e8ece6;
+
+  --link-fg: #2d5f7a;
+  --link-hover-color: #1f4357;
+  --link-selected-fg: #2e4038;
+
+  --hairline-color: #e3e7e1;
+  --border-color: #c9d0c6;
+
+  --error-fg: #a33a2c;
+  --message-success-bg: #e5efe7;
+  --message-warning-bg: #f6eedc;
+  --message-error-bg: #f5e6e3;
+
+  --darkened-bg: #f1f3ee;
+  --selected-bg: #e3edf2;
+  --selected-row: #eef3f6;
+
+  --button-fg: #fff;
+  --button-bg: #4f6f60;
+  --button-hover-bg: #3f5b4e;
+  --default-button-bg: #2d5f7a;
+  --default-button-hover-bg: #244e65;
+  --close-button-bg: #7a847d;
+  --close-button-hover-bg: #4e5b53;
+  --delete-button-bg: #a33a2c;
+  --delete-button-hover-bg: #8a2f23;
+
+  --object-tools-fg: #fff;
+  --object-tools-bg: #4f6f60;
+  --object-tools-hover-bg: #3f5b4e;
+
+  --font-family-primary: "Segoe UI", system-ui, Roboto, "Noto Sans", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+
+  /* Own tokens (calendar, dashboard). */
+  --cl-ground: #f1f3ee;
+  --cl-shell: #2e4038;
+  --cl-sea: #2d5f7a;
+  --cl-sea-soft: #e3edf2;
+  --cl-focus: rgba(45, 95, 122, .45);
+  --st-booked-bg: #e6eef3;     --st-booked-line: #a9c2d2;     --st-booked-ink: #24506a;
+  --st-confirmed-bg: #e5efe7;  --st-confirmed-line: #a8c4af;  --st-confirmed-ink: #2f5e3d;
+  --st-arrived-bg: #f6eedc;    --st-arrived-line: #d9c08d;    --st-arrived-ink: #6b4e12;
+  --st-completed-bg: #ecedea;  --st-completed-line: #c4c8c1;  --st-completed-ink: #4a524c;
+  --st-no_show-bg: #f5e6e3;    --st-no_show-line: #d8aba3;    --st-no_show-ink: #7e2f24;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #3e5a4e; --secondary: #1d2622; --accent: #d9cfb2; --primary-fg: #f3f5f2;
+    --body-fg: #dde3dd; --body-bg: #1a201d; --body-quiet-color: #a3ada5; --body-medium-color: #c3cbc4; --body-loud-color: #f3f5f2;
+    --header-color: #c3cbc4; --header-bg: var(--secondary); --header-link-color: #f3f5f2;
+    --breadcrumbs-fg: #a3ada5; --breadcrumbs-link-fg: #9cc2d6; --breadcrumbs-bg: #232b27;
+    --link-fg: #9cc2d6; --link-hover-color: #c4dce8; --link-selected-fg: #d9cfb2;
+    --hairline-color: #2c3530; --border-color: #3a453f; --error-fg: #e59a8e;
+    --message-success-bg: #24372b; --message-warning-bg: #3a3222; --message-error-bg: #3d2622;
+    --darkened-bg: #151a17; --selected-bg: #27343b; --selected-row: #23302a;
+    --button-bg: #4f6f60; --button-hover-bg: #5e7f6e; --default-button-bg: #3b6d88; --default-button-hover-bg: #4a7e9a;
+    --close-button-bg: #4e5b53; --close-button-hover-bg: #66736b; --delete-button-bg: #a33a2c; --delete-button-hover-bg: #b9473a;
+    --object-tools-bg: #3e5a4e; --object-tools-hover-bg: #4f6f60;
+    --cl-ground: #151a17; --cl-shell: #1d2622; --cl-sea: #9cc2d6; --cl-sea-soft: #27343b; --cl-focus: rgba(156, 194, 214, .5);
+    --st-booked-bg: #22323c;    --st-booked-line: #3f5f73;    --st-booked-ink: #c4dce8;
+    --st-confirmed-bg: #23332a; --st-confirmed-line: #436b50; --st-confirmed-ink: #c6e0cc;
+    --st-arrived-bg: #3a3222;   --st-arrived-line: #7a6232;   --st-arrived-ink: #ecd9ad;
+    --st-completed-bg: #282d2a; --st-completed-line: #49514c; --st-completed-ink: #c3cbc4;
+    --st-no_show-bg: #3d2622;   --st-no_show-line: #7d433a;   --st-no_show-ink: #efc2ba;
+    color-scheme: dark;
+  }
+}
+html[data-theme="dark"] {
+  --primary: #3e5a4e; --secondary: #1d2622; --accent: #d9cfb2; --primary-fg: #f3f5f2;
+  --body-fg: #dde3dd; --body-bg: #1a201d; --body-quiet-color: #a3ada5; --body-medium-color: #c3cbc4; --body-loud-color: #f3f5f2;
+  --header-color: #c3cbc4; --header-bg: var(--secondary); --header-link-color: #f3f5f2;
+  --breadcrumbs-fg: #a3ada5; --breadcrumbs-link-fg: #9cc2d6; --breadcrumbs-bg: #232b27;
+  --link-fg: #9cc2d6; --link-hover-color: #c4dce8; --link-selected-fg: #d9cfb2;
+  --hairline-color: #2c3530; --border-color: #3a453f; --error-fg: #e59a8e;
+  --message-success-bg: #24372b; --message-warning-bg: #3a3222; --message-error-bg: #3d2622;
+  --darkened-bg: #151a17; --selected-bg: #27343b; --selected-row: #23302a;
+  --button-bg: #4f6f60; --button-hover-bg: #5e7f6e; --default-button-bg: #3b6d88; --default-button-hover-bg: #4a7e9a;
+  --close-button-bg: #4e5b53; --close-button-hover-bg: #66736b; --delete-button-bg: #a33a2c; --delete-button-hover-bg: #b9473a;
+  --object-tools-bg: #3e5a4e; --object-tools-hover-bg: #4f6f60;
+  --cl-ground: #151a17; --cl-shell: #1d2622; --cl-sea: #9cc2d6; --cl-sea-soft: #27343b; --cl-focus: rgba(156, 194, 214, .5);
+  --st-booked-bg: #22323c;    --st-booked-line: #3f5f73;    --st-booked-ink: #c4dce8;
+  --st-confirmed-bg: #23332a; --st-confirmed-line: #436b50; --st-confirmed-ink: #c6e0cc;
+  --st-arrived-bg: #3a3222;   --st-arrived-line: #7a6232;   --st-arrived-ink: #ecd9ad;
+  --st-completed-bg: #282d2a; --st-completed-line: #49514c; --st-completed-ink: #c3cbc4;
+  --st-no_show-bg: #3d2622;   --st-no_show-line: #7d433a;   --st-no_show-ink: #efc2ba;
+  color-scheme: dark;
+}
+
+/* ---- Shell ------------------------------------------------------------------------------ */
+
+body { background: var(--body-bg); }
+::selection { background: var(--cl-sea-soft); color: var(--body-loud-color); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+.button:focus-visible { outline: 3px solid var(--cl-focus); outline-offset: 2px; }
+
+#header { padding: 10px 24px; box-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
+#site-name a { display: inline-flex; align-items: center; gap: .6rem; }
+#site-name .mark {
+  display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 6px;
+  background: var(--accent); color: var(--secondary); font-weight: 700; font-size: 1rem; line-height: 1;
+}
+#site-name .name { font-weight: 600; font-size: 1.15rem; letter-spacing: 0; color: var(--header-branding-color); }
+#user-tools { font-size: .8rem; letter-spacing: 0; text-transform: none; }
+
+div.breadcrumbs { padding: 9px 24px; border-bottom: 1px solid var(--hairline-color); }
+div.breadcrumbs a:hover { color: var(--link-hover-color); }
+
+/* Module captions: sentence case, calmer than the default upper-case bars. */
+.module h2, .module caption, .inline-group h2 {
+  text-transform: none; letter-spacing: 0; font-size: .9rem; font-weight: 600; padding: 9px 12px;
+}
+.module { border-radius: 6px; overflow: hidden; }
+#nav-sidebar .module { border-radius: 0; }
+#nav-sidebar .current-model { background: var(--selected-bg); }
+th, td { line-height: 1.45; }
+#changelist table thead th { text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.object-tools a:link, .object-tools a:visited { border-radius: 6px; text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 6px; }
+input[type=text], input[type=password], input[type=email], input[type=number], input[type=tel], input[type=date],
+input[type=time], input[type=search], select, textarea, .vTextField { border-radius: 6px; }
+
+/* ---- Login ------------------------------------------------------------------------------ */
+
+body.login { background: var(--cl-ground); }
+body.login #container {
+  width: 25rem; max-width: calc(100% - 2rem); margin: 12vh auto 2rem; border: 1px solid var(--border-color);
+  border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px -18px rgba(31, 42, 36, .45);
+}
+body.login #header { padding: 18px 28px; box-shadow: none; }
+body.login #header #site-name { margin: 0; }
+body.login #site-name .name { font-size: 1.1rem; }
+body.login #content { padding: 22px 28px 26px; }
+body.login .form-row { padding: 0 0 14px; }
+body.login .form-row label { display: block; font-weight: 600; font-size: .85rem; color: var(--body-medium-color); margin-bottom: 6px; }
+body.login .form-row #id_username, .login .form-row #id_password, .login .form-row #id_otp_token {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1rem;
+}
+body.login .form-row #id_otp_token { width: 11rem; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+body.login .otp-help { margin: 6px 0 0; font-size: .8rem; color: var(--body-quiet-color); }
+body.login .submit-row { padding: 8px 0 0; margin: 0; border: 0; background: none; text-align: start; }
+body.login .submit-row input {
+  width: 100%; padding: 11px 16px; font-size: .95rem; font-weight: 600; background: var(--default-button-bg);
+}
+body.login .submit-row input:hover { background: var(--default-button-hover-bg); }
+body.login .staff-note { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--hairline-color); font-size: .78rem; color: var(--body-quiet-color); }
+
+/* ---- Dashboard shortcuts (admin index) --------------------------------------------------- */
+
+.today-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 20px; }
+.today-bar .today-date { font-size: 1.05rem; font-weight: 600; margin-inline-end: .75rem; }
+.today-bar a.button { display: inline-flex; align-items: center; gap: .4rem; padding: 8px 14px; font-size: .85rem; }
+.today-bar a.button.primary { background: var(--default-button-bg); }
+.today-bar a.button.primary:hover { background: var(--default-button-hover-bg); }
+.today-bar svg { width: 1rem; height: 1rem; flex: none; }
+
+/* Login: header as a row (name start, theme toggle end); undo responsive.css upper-casing/spacing. */
+body.login #header { display: block; text-align: start; }
+body.login #branding { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; }
+body.login #header .theme-toggle { margin: 0; }
+body.login h1.staff-hello { margin: 0 0 1.2rem; padding: 0; font-size: 1.15rem; font-weight: 600; color: var(--body-loud-color); }
+body.login .submit-row input { text-transform: none; letter-spacing: 0; margin: 0; }
+body.login .form-row { margin: 0; }
+body.login .form-row label { padding: 0; float: none; width: auto; }
+body.login #content-main { width: 100%; }
+
+/* Calmer chrome: light module captions instead of dark bars, readable page titles. */
+.module h2, .module caption, .inline-group h2,
+#nav-sidebar .module caption, #changelist-filter h2 {
+  background: #e5ebe4; color: var(--body-loud-color); border-bottom: 1px solid var(--hairline-color);
+}
+html[data-theme="dark"] .module h2, html[data-theme="dark"] .module caption, html[data-theme="dark"] .inline-group h2,
+html[data-theme="dark"] #changelist-filter h2 { background: #26302b; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .module h2, html:not([data-theme="light"]) .module caption,
+  html:not([data-theme="light"]) .inline-group h2, html:not([data-theme="light"]) #changelist-filter h2 { background: #26302b; }
+}
+.module h2 a, .module caption a { color: var(--body-loud-color); }
+#content h1 { font-weight: 600; font-size: 1.35rem; color: var(--body-loud-color); }
+#user-tools a, #logout-form button { text-transform: none; letter-spacing: 0; }
+#user-tools a:focus-visible, #logout-form button:focus-visible { outline-color: rgba(255, 255, 255, .6); }
+.today-bar .today-date { flex-basis: 100%; margin: 0 0 .25rem; }
+.dashboard #content { max-width: 70rem; }
+.module caption a.section:link, .module caption a.section:visited, .module h2 a:link, .module h2 a:visited { color: var(--body-loud-color); }
+.module caption a.section:hover { color: var(--link-hover-color); }
+#nav-sidebar .module caption a.section:link, #nav-sidebar .module caption a.section:visited,
+#nav-sidebar .current-app .section:link, #nav-sidebar .current-app .section:visited { color: var(--body-loud-color); }
+html[data-theme="dark"] #nav-sidebar .module caption, html[data-theme="dark"] #changelist-filter h2 { background: #26302b; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) #nav-sidebar .module caption { background: #26302b; }
+}
