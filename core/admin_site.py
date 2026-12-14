@@ -29,4 +29,13 @@ class ClinicAdminSite(admin.AdminSite):
         if name:
             context["site_header"] = name
             context["site_title"] = name
+        from scheduling import dashboard
+
+        if dashboard.can_see(request):
+            context["waiting_now"] = dashboard.waiting_count  # called by the template, only where shown
         return context
+
+    def index(self, request, extra_context=None):
+        from scheduling.dashboard import today_overview
+
+        return super().index(request, {**today_overview(request), **(extra_context or {})})

@@ -205,7 +205,7 @@ html[data-theme="dark"] #changelist-filter h2 { background: #26302b; }
 #content h1 { font-weight: 600; font-size: 1.35rem; color: var(--body-loud-color); }
 #user-tools a, #logout-form button { text-transform: none; letter-spacing: 0; }
 #user-tools a:focus-visible, #logout-form button:focus-visible { outline-color: rgba(255, 255, 255, .6); }
-.today-bar .today-date { flex-basis: 100%; margin: 0 0 .25rem; }
+
 .dashboard #content { max-width: 70rem; }
 .module caption a.section:link, .module caption a.section:visited, .module h2 a:link, .module h2 a:visited { color: var(--body-loud-color); }
 .module caption a.section:hover { color: var(--link-hover-color); }
@@ -244,3 +244,241 @@ body.login .pw-toggle[aria-pressed="true"] .eye-off { display: block; }
 #result_list .field-when { white-space: nowrap; font-variant-numeric: tabular-nums; }
 #result_list .when-t { font-weight: 600; margin-inline-start: .3rem; }
 #result_list .field-queue { white-space: nowrap; }
+
+/* =========================================================================================
+   Layout "shell" (wide screens): a dark olive column with the clinic name and navigation,
+   the work area on the tinted ground with content on cards. Pure CSS over Django's markup:
+   #header and .main become "display: contents" so their children sit in one grid.
+   Below 1024px Django's own responsive layout applies unchanged.
+   ========================================================================================= */
+
+:root { --shell-w: 15.5rem; --shell-fg: #dfe6df; --shell-quiet: #a5b5ab; --shell-hover: rgba(255, 255, 255, .07); --shell-current: rgba(255, 255, 255, .13); }
+
+@media (min-width: 1024px) {
+  body.has-shell { background: var(--cl-ground); }
+  .has-shell #container {
+    display: grid; grid-template-columns: var(--shell-w) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto;
+    min-height: 100vh; min-width: 0;
+    background: linear-gradient(to right, var(--cl-shell) var(--shell-w), var(--cl-ground) var(--shell-w));
+  }
+  [dir="rtl"] .has-shell #container { background: linear-gradient(to left, var(--cl-shell) var(--shell-w), var(--cl-ground) var(--shell-w)); }
+  .has-shell #header, .has-shell .main, .has-shell #main { display: contents; }
+
+  /* Clinic name, top of the dark column. */
+  .has-shell #branding { grid-column: 1; grid-row: 1; padding: 18px 18px 10px; align-self: start; }
+  .has-shell #site-name .name { font-size: 1rem; line-height: 1.25; color: #fff; }
+  .has-shell #site-name .mark { width: 2.1rem; height: 2.1rem; border-radius: 8px; flex: none; }
+  .has-shell #site-name a { gap: .7rem; text-decoration: none; }
+
+  /* Top row of the work area: waiting-room chip (start) and user links (end). */
+  .has-shell #user-tools {
+    grid-column: 2; grid-row: 1; justify-self: end; align-self: center; padding: 14px 32px 6px;
+    color: var(--body-quiet-color); font-size: .8rem;
+  }
+  .has-shell #user-tools strong { color: var(--body-medium-color); }
+  .has-shell #user-tools a:link, .has-shell #user-tools a:visited, .has-shell #logout-form button { color: var(--body-medium-color); }
+  .has-shell #user-tools a:hover, .has-shell #logout-form button:hover { color: var(--link-fg); }
+  .has-shell #user-tools a:focus-visible, .has-shell #logout-form button:focus-visible { outline-color: var(--cl-focus); }
+  .has-shell .theme-toggle svg.theme-icon-when-auto, .has-shell .theme-toggle svg.theme-icon-when-dark,
+  .has-shell .theme-toggle svg.theme-icon-when-light { fill: var(--body-medium-color); color: var(--cl-ground); }
+  .has-shell .waiting-chip { grid-column: 2; grid-row: 1; justify-self: start; align-self: center; margin: 14px 32px 6px; }
+
+  .has-shell #container > nav[aria-label] { grid-column: 2; grid-row: 2; }
+  .has-shell div.breadcrumbs { background: transparent; border: 0; padding: 4px 32px 0; font-size: .8rem; color: var(--body-quiet-color); }
+
+  /* The dark column: navigation. Always open on wide screens; Django's toggle is not needed. */
+  .has-shell .toggle-nav-sidebar { display: none; }
+  .has-shell .main > #nav-sidebar, .has-shell .main.shifted > #nav-sidebar {
+    grid-column: 1; grid-row: 2 / -1; align-self: start; position: sticky; top: 0; max-height: 100vh;
+    visibility: visible; margin: 0; left: auto; right: auto; border: 0; background: transparent;
+    padding: 6px 12px 24px; box-sizing: border-box; width: var(--shell-w); color: var(--shell-fg);
+  }
+  .has-shell #nav-filter {
+    width: 100%; box-sizing: border-box; margin: 0 0 14px; padding: 7px 10px; border-radius: 8px;
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); color: #fff; font-size: .82rem;
+  }
+  .has-shell #nav-filter::placeholder { color: var(--shell-quiet); }
+  .has-shell #nav-sidebar .module { background: transparent; margin: 0 0 12px; border: 0; box-shadow: none; overflow: visible; }
+  .has-shell #nav-sidebar .module caption, .has-shell #nav-sidebar .module caption a.section:link,
+  .has-shell #nav-sidebar .module caption a.section:visited, .has-shell #nav-sidebar .current-app .section:link,
+  .has-shell #nav-sidebar .current-app .section:visited {
+    background: transparent; border: 0; padding: 4px 10px; color: var(--shell-quiet); font-size: .74rem; font-weight: 600; text-decoration: none;
+  }
+  .has-shell #nav-sidebar table { width: 100%; }
+  .has-shell #nav-sidebar tr, .has-shell #nav-sidebar .current-model { background: transparent; }
+  .has-shell #nav-sidebar th, .has-shell #nav-sidebar td { border: 0; padding: 1px 0; vertical-align: middle; }
+  .has-shell #nav-sidebar th a {
+    display: flex; align-items: center; gap: .65rem; padding: 7px 10px; border-radius: 8px;
+    color: var(--shell-fg); font-size: .875rem; font-weight: 500; text-decoration: none;
+  }
+  .has-shell #nav-sidebar th a::before {
+    content: ""; flex: none; width: 1.05rem; height: 1.05rem; background: currentColor; opacity: .85;
+    -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
+  }
+  .has-shell #nav-sidebar tr { --ic: radial-gradient(circle, #000 2.5px, transparent 3px); }
+  .has-shell #nav-sidebar th a:hover { background: var(--shell-hover); color: #fff; }
+  .has-shell #nav-sidebar th a[aria-current="page"] { background: var(--shell-current); color: #fff; font-weight: 600; }
+  .has-shell #nav-sidebar td { width: 2rem; text-align: center; }
+  .has-shell #nav-sidebar a.addlink {
+    display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; padding: 0; border-radius: 6px;
+    background: none; font-size: 0; color: var(--shell-quiet); text-decoration: none;
+  }
+  .has-shell #nav-sidebar a.addlink::before { content: "+"; font-size: 1.1rem; line-height: 1; }
+  .has-shell #nav-sidebar a.addlink:hover { background: var(--shell-hover); color: #fff; }
+  .has-shell #nav-sidebar a:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+
+  /* Work area. */
+  .has-shell main#content-start { grid-column: 2; grid-row: 3; min-width: 0; }
+  .has-shell #content { padding: 14px 32px 40px; }
+  .has-shell #footer { grid-column: 2; grid-row: 4; }
+  .has-shell .messagelist { margin: 10px 32px 0; }
+  .has-shell .messagelist li { border-radius: 8px; }
+}
+
+/* ---- Page titles and cards (all widths) ---------------------------------------------------- */
+
+#content h1 { font-size: 1.5rem; margin-bottom: .35rem; }
+.page-sub { margin: 0 0 1.1rem; color: var(--body-quiet-color); font-size: .92rem; }
+.page-sub strong { color: var(--body-loud-color); font-variant-numeric: tabular-nums; }
+
+.has-shell #content-main > .module, .has-shell fieldset.module, .has-shell .inline-group,
+.has-shell #changelist .changelist-form-container, .has-shell #changelist-filter, .has-shell .submit-row,
+.card {
+  background: var(--body-bg); border: 1px solid var(--hairline-color); border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(31, 42, 36, .05), 0 4px 14px -10px rgba(31, 42, 36, .18);
+}
+.has-shell #changelist .changelist-form-container, .has-shell #changelist-filter { overflow: hidden; }
+.has-shell #changelist-filter { margin-inline-start: 20px; }
+.has-shell #changelist #toolbar { background: transparent; border-bottom: 1px solid var(--hairline-color); padding: 10px 12px; }
+.has-shell #changelist .xfull, .has-shell .xfull { padding-inline: 12px; }
+.has-shell #changelist .actions { background: transparent; border-bottom: 1px solid var(--hairline-color); padding: 8px 12px; }
+.has-shell #changelist table thead th { background: var(--darkened-bg); }
+.has-shell #changelist .paginator { border-top: 1px solid var(--hairline-color); padding: 10px 12px; background: transparent; }
+.has-shell #result_list td, .has-shell #result_list th { padding: 9px 10px; vertical-align: middle; }
+.has-shell fieldset.module { padding: 0; overflow: hidden; margin-bottom: 18px; }
+.has-shell .submit-row { padding: 12px 16px; margin-top: 18px; }
+.has-shell #content-main > .module { margin-bottom: 18px; }
+
+/* Status pill with a dot, same colours as the calendar. */
+.chip {
+  display: inline-flex; align-items: center; gap: .4em; padding: 2px 10px 2px 8px; border-radius: 99px; white-space: nowrap;
+  font-size: .78rem; font-weight: 600; line-height: 1.5; border: 1px solid var(--chip-line); background: var(--chip-bg); color: var(--chip-ink);
+}
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip.st-booked    { --chip-bg: var(--st-booked-bg);    --chip-line: var(--st-booked-line);    --chip-ink: var(--st-booked-ink); }
+.chip.st-confirmed { --chip-bg: var(--st-confirmed-bg); --chip-line: var(--st-confirmed-line); --chip-ink: var(--st-confirmed-ink); }
+.chip.st-arrived   { --chip-bg: var(--st-arrived-bg);   --chip-line: var(--st-arrived-line);   --chip-ink: var(--st-arrived-ink); }
+.chip.st-completed { --chip-bg: var(--st-completed-bg); --chip-line: var(--st-completed-line); --chip-ink: var(--st-completed-ink); }
+.chip.st-no_show   { --chip-bg: var(--st-no_show-bg);   --chip-line: var(--st-no_show-line);   --chip-ink: var(--st-no_show-ink); }
+.chip.st-cancelled { --chip-bg: transparent; --chip-line: var(--border-color); --chip-ink: var(--body-quiet-color); }
+
+/* Name with an initials circle. */
+.who { display: inline-flex; align-items: center; gap: .55rem; }
+.ini {
+  flex: none; display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--darkened-bg); border: 1px solid var(--hairline-color); color: var(--body-medium-color);
+  font-size: .7rem; font-weight: 700; letter-spacing: .02em;
+}
+
+/* Waiting-room chip in the top row. */
+.waiting-chip {
+  display: inline-flex; align-items: center; gap: .45rem; padding: 5px 12px; border-radius: 99px; font-size: .82rem;
+  border: 1px solid var(--border-color); background: var(--body-bg); color: var(--body-medium-color) !important; text-decoration: none !important;
+}
+.waiting-chip svg { width: 1rem; height: 1rem; }
+.waiting-chip strong { font-variant-numeric: tabular-nums; }
+.waiting-chip.has-waiting { background: var(--st-arrived-bg); border-color: var(--st-arrived-line); color: var(--st-arrived-ink) !important; }
+#header .waiting-chip { margin-inline-start: auto; margin-inline-end: 1rem; }
+
+/* ---- Home: "Today" ---------------------------------------------------------------------- */
+
+.today-bar { margin: 0 0 18px; }
+.today-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.today-side { display: grid; gap: 18px; }
+@media (max-width: 900px) { .today-grid { grid-template-columns: 1fr; } }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 14px 16px 10px; }
+.card-head h2 { margin: 0; padding: 0; background: none; font-size: 1rem; font-weight: 600; color: var(--body-loud-color); text-transform: none; letter-spacing: 0; }
+.card-head a { font-size: .82rem; }
+.card .rows { list-style: none; margin: 0; padding: 0 0 6px; }
+.card .rows li { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline-color); }
+.card .rows a, .card .rows .row-static {
+  display: flex; align-items: center; gap: .9rem; padding: 10px 16px; color: var(--body-fg); text-decoration: none;
+}
+.card .rows a:hover { background: var(--selected-row); }
+.r-time { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.1rem; color: var(--body-loud-color); }
+.r-queue { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2.2rem; font-size: 1.05rem; color: var(--st-arrived-ink); }
+.r-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.r-main .who { font-weight: 600; color: var(--body-loud-color); }
+.r-name { font-weight: 600; color: var(--body-loud-color); }
+.r-sub { font-size: .8rem; color: var(--body-quiet-color); }
+
+.r-meta { display: flex; gap: .8rem; font-size: .8rem; color: var(--body-quiet-color); white-space: nowrap; }
+.card .empty { margin: 0; padding: 6px 16px 18px; color: var(--body-quiet-color); font-size: .88rem; }
+
+/* ---- Sign-in: two panels on wide screens ------------------------------------------------- */
+
+body.login .login-aside { display: none; }
+body.login .staff-sub { margin: -.7rem 0 1.4rem; color: var(--body-quiet-color); font-size: .92rem; }
+@media (min-width: 900px) {
+  body.login #container {
+    display: grid; grid-template-columns: minmax(20rem, 40%) 1fr; width: 100%; max-width: none; min-height: 100vh;
+    margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; position: relative; background: var(--cl-ground);
+  }
+  body.login #header { grid-column: 1; grid-row: 1 / span 3; display: flex; padding: 40px 48px; background: var(--cl-shell); }
+  body.login #branding { flex-direction: column; align-items: flex-start; justify-content: flex-start; height: 100%; gap: 0; }
+  body.login #site-name .name { font-size: 1.3rem; color: #fff; }
+  body.login #site-name .mark { width: 2.4rem; height: 2.4rem; border-radius: 9px; font-size: 1.15rem; }
+  body.login .login-aside { display: block; margin-top: auto; max-width: 22rem; }
+  body.login .login-aside p { margin: 18px 0 0; color: #c3cfc6; font-size: .95rem; line-height: 1.55; }
+  body.login .date-tile {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 5.2rem; height: 5.6rem;
+    border-radius: 12px; background: var(--accent); color: var(--secondary); line-height: 1.05;
+  }
+  body.login .date-tile .d-dow, body.login .date-tile .d-mon { font-size: .78rem; font-weight: 600; }
+  body.login .date-tile .d-num { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 2px 0; }
+  body.login .theme-toggle { position: absolute; top: 22px; inset-inline-end: 26px; }
+  body.login .theme-toggle svg.theme-icon-when-auto, body.login .theme-toggle svg.theme-icon-when-dark,
+  body.login .theme-toggle svg.theme-icon-when-light { fill: var(--body-medium-color); color: var(--cl-ground); }
+  body.login .main { grid-column: 2; grid-row: 1 / span 3; display: flex; align-items: center; justify-content: center; padding: 40px 32px; }
+  body.login main#content-start { width: 100%; max-width: 24rem; }
+  body.login #content { padding: 0; background: transparent; }
+  body.login h1.staff-hello { font-size: 1.6rem; margin-bottom: 1rem; }
+  body.login .form-row #id_username, body.login .form-row #id_password, body.login .form-row #id_otp_token { padding: 12px 14px; background: var(--body-bg); }
+  body.login .staff-note { border-top: 0; padding: 12px 14px; border-radius: 8px; background: var(--cl-sea-soft); color: var(--body-medium-color); }
+}
+.has-shell #nav-sidebar tr.model-appointment { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-provider { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-extrahours { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-service { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-timeoff { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4M10 13l4 4M14 13l-4 4'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-patient { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-outboundmessage { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-reminderrule { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-dispatcherheartbeat { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-4l-3 9L9 3l-3 9H2'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-auditevent { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-user { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-group { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-clinicsettings { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'/%3E%3C/svg%3E"); }
+.has-shell #nav-sidebar tr.model-totpdevice { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7.5' cy='15.5' r='5.5'/%3E%3Cpath d='M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3'/%3E%3C/svg%3E"); }
+
+/* Fixes after review: Django gives the sidebar 275px and the content "100% - 299px". */
+@media (min-width: 1024px) {
+  .has-shell .main > #nav-sidebar, .has-shell .main.shifted > #nav-sidebar { width: var(--shell-w) !important; min-width: 0; max-width: var(--shell-w); overflow-x: hidden; }
+  .has-shell .main > #nav-sidebar + .content, .has-shell .main.shifted > #nav-sidebar + .content { max-width: none; }
+  .has-shell #nav-sidebar .module th { width: auto; }
+  .has-shell #header .waiting-chip { margin: 14px 32px 6px; }
+  .has-shell.dashboard #content { width: auto; max-width: 76rem; }
+}
+body.login #content h1.staff-hello { margin: 0 0 .3rem; }
+body.login .staff-sub { margin: 0 0 1.5rem; }
+@media (min-width: 900px) {
+  body.login #container { grid-template-rows: 1fr; }
+  body.login #footer { display: none; }
+  body.login #header, body.login .main { grid-row: 1; }
+}
+.has-shell #changelist .toplinks { padding: 10px 14px 4px; margin: 0; }
+.has-shell .seg-tabs { margin: 12px 12px 0; }
+#changelist-filter h2 { text-transform: none; letter-spacing: 0; }
+@media (min-width: 1024px) {
+  .has-shell #nav-sidebar .module caption { background: transparent !important; border: 0 !important; }
+}

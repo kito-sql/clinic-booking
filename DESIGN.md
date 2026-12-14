@@ -57,8 +57,18 @@ French/English 17 px. Fixed rem scale: h1 1.45 rem (1.7 rem from 48 rem wide), s
   neutral with a strong border, sea on hover/press.
 - **Buttons**: primary = sea fill; secondary = surface with border; destructive = clay fill only on the
   final confirmation, otherwise a quiet clay text button.
-- **Staff dashboard**: Django admin with its own components untouched; the theme only sets Django's CSS
-  variables, sentence-case light module captions, 6 px radii, and adds the shortcut row on the home page.
+- **Staff shell** (≥ 1024 px): a full-height olive column holds the clinic mark and the navigation
+  (icons as CSS masks, current page in a lighter fill, "+" add links); the work area sits on the ground
+  with a top row (waiting-room chip at the start, user links at the end) and content on cards (10 px
+  radius, hairline border, faint shadow). Done in CSS over Django's own markup (`#header`, `#main` become
+  `display: contents` inside a grid); below 1024 px Django's standard responsive layout applies.
+- **Staff home ("Today")**: date as the title with a one-line summary, shortcut buttons, then cards:
+  next patients, waiting room (queue number, waiting time), doctors today. Staff without appointment
+  access get Django's app list.
+- **Status chip**: pill with a dot in the status tint (list, home). **Initials circle** beside names.
+- **Sign-in**: two panels from 900 px: olive panel with the clinic mark, today's date as the sand date
+  tile (the patient pages' signature) and one factual line; the form on the ground. No slogan, no
+  illustration. On phones: a single card with the olive header.
 - **Calendar**: timetable rhythm (stronger line every hour), sticky doctor header, segmented
   previous/today/next control, status tints as above. Each column header shows its appointment count. On today's
   day view a clay line marks the current time (the row label turns clay without JavaScript).

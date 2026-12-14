@@ -1,6 +1,8 @@
 {% extends "admin/change_list.html" %}
 {% load i18n static %}
 {% block extrahead %}{{ block.super }}<script src="{% static 'js/calendar_live.js' %}" defer></script>{% endblock %}
+{% block content_title %}{% if today_tabs %}<h1>{% translate "Today's list" %}</h1>
+<p class="page-sub">{% now "l j F" %}</p>{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block search %}
 {% if today_tabs %}
 <nav class="seg-tabs" aria-label="{% translate "Today's list" %}">

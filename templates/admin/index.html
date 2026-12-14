@@ -1,11 +1,23 @@
 {% extends "admin/index.html" %}
-{% load i18n %}
-{# Reception shortcuts above Django's standard app list. #}
+{% load i18n reception %}
+{# Staff home. With appointment access: the "Today" overview (scheduling/dashboard.py). Otherwise Django's app list. #}
+{% block coltype %}{% if ov %}colM{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block nav-sidebar %}{% include "admin/nav_sidebar.html" %}{% endblock %}
+
+{% block content_title %}{% if ov %}
+<h1>{% now "l j F" %}</h1>
+<p class="page-sub">
+  {% blocktranslate count n=ov.total trimmed %}{{ n }} appointment{% plural %}{{ n }} appointments{% endblocktranslate %}
+  · {% translate "Expected" %} <strong>{{ ov.expected }}</strong>
+  · {% translate "Waiting" %} <strong>{{ ov.waiting }}</strong>
+  · {% translate "Seen" %} <strong>{{ ov.seen }}</strong>
+</p>
+{% else %}{{ block.super }}{% endif %}{% endblock %}
+
 {% block content %}
-{% if perms.scheduling.view_appointment %}
+{% if ov %}
 {% now "Y-m-d" as today %}
 <nav class="today-bar" aria-label="{% translate 'Shortcuts' %}">
-  <span class="today-date">{% now "l j F" %}</span>
   <a class="button primary" href="{% url 'admin:scheduling_appointment_calendar' %}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
     {% translate "Today's calendar" %}</a>
@@ -24,6 +36,59 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
     {% translate "Print day list" %}</a>
 </nav>
-{% endif %}
-{{ block.super }}
+
+<div class="today-grid">
+  <section class="card card-next" aria-labelledby="h-next">
+    <header class="card-head"><h2 id="h-next">{% translate "Next patients" %}</h2>
+      <a href="{% url 'admin:scheduling_appointment_changelist' %}?day=today&amp;status__in=booked,confirmed">{% translate "All expected" %}</a></header>
+    {% if ov.next %}
+    <ul class="rows">
+      {% for a in ov.next %}
+      <li><a href="{% url 'admin:scheduling_appointment_change' a.pk %}">
+        <span class="r-time">{{ a.start_at|time:"H:i" }}</span>
+        <span class="ini" aria-hidden="true">{{ a.patient.full_name|initials }}</span>
+        <span class="r-main"><span class="r-name">{{ a.patient.full_name }}</span><span class="r-sub">{{ a.provider.display_name }} · {{ a.service.name }}</span></span>
+        {% status_chip a %}
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">{% translate "No more appointments expected today." %}</p>{% endif %}
+  </section>
+
+  <div class="today-side">
+    <section class="card" aria-labelledby="h-wait">
+      <header class="card-head"><h2 id="h-wait">{% translate "Waiting room" %}</h2>
+        <a href="{% url 'admin:scheduling_appointment_changelist' %}?day=today&amp;status__exact=arrived">{% translate "Open" %}</a></header>
+      {% if ov.waiting_list %}
+      <ul class="rows">
+        {% for a in ov.waiting_list %}
+        <li><a href="{% url 'admin:scheduling_appointment_change' a.pk %}">
+          <span class="r-queue">#{{ a.queue_number }}</span>
+          <span class="r-main"><span class="r-name">{{ a.patient.full_name }}</span><span class="r-sub">{{ a.provider.display_name }}</span></span>
+          {% wait_badge a %}
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">{% translate "Nobody is waiting." %}</p>{% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="h-doc">
+      <header class="card-head"><h2 id="h-doc">{% translate "Doctors today" %}</h2>
+        <a href="{% url 'admin:scheduling_appointment_calendar' %}">{% translate "Calendar" %}</a></header>
+      <ul class="rows">
+        {% for d in ov.doctors %}
+        <li><div class="row-static">
+          <span class="ini" aria-hidden="true">{{ d.display_name|initials }}</span>
+          <span class="r-main"><span class="r-name">{{ d.display_name }}</span><span class="r-sub">{% blocktranslate count n=d.n trimmed %}{{ n }} appointment{% plural %}{{ n }} appointments{% endblocktranslate %}</span></span>
+          <span class="r-meta">{% if d.waiting %}<span class="wait">{% translate "Waiting" %} {{ d.waiting }}</span>{% endif %}
+            <span>{% translate "Seen" %} {{ d.seen }}</span></span>
+        </div></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% else %}{{ block.super }}{% endif %}
 {% endblock %}
+
+{% block sidebar %}{% if not ov %}{{ block.super }}{% endif %}{% endblock %}

@@ -99,3 +99,41 @@ class LoginPageTests(TestCase):
         r = self.client.get(reverse("admin:login"))
         self.assertContains(r, 'class="pw-toggle" hidden')
         self.assertContains(r, "js/login.js")
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class StaffHomeTests(TestCase):
+    def setUp(self):
+        ClinicSettings.get_solo()
+        self.service = make_service(15)
+        self.doctor = make_provider(self.service, weekdays=range(7), hours=(time(0), time(23, 59)))
+        midnight = timezone.make_aware(timezone.datetime.combine(timezone.localdate(), time(0)))
+        later = max(timezone.now() + timedelta(minutes=30), midnight)
+        self.next = make_appointment(self.doctor, self.service, later.replace(second=0, microsecond=0), status="booked")
+        self.waiting = make_appointment(self.doctor, self.service, midnight + timedelta(minutes=5), status="arrived")
+        Appointment.objects.filter(pk=self.waiting.pk).update(arrived_at=timezone.now(), queue_number=1)
+
+    def test_home_shows_today_overview_for_reception(self):
+        self.client.force_login(make_staff("rec", RECEPTION))
+        r = self.client.get(reverse("admin:index"))
+        ov = r.context["ov"]
+        self.assertEqual((ov["total"], ov["waiting"]), (2, 1))
+        if self.next.start_at.date() == timezone.localdate():  # not when the test runs just before midnight
+            self.assertIn(self.next, ov["next"])
+        self.assertEqual(ov["waiting_list"], [self.waiting])
+        self.assertContains(r, 'class="waiting-chip has-waiting"')
+        self.assertContains(r, 'id="nav-sidebar"')  # the sidebar is part of the home layout
+
+    def test_home_without_appointment_access_keeps_app_list(self):
+        user = make_staff("plain")
+        user.is_superuser = False
+        user.save()
+        self.client.force_login(user)
+        r = self.client.get(reverse("admin:index"))
+        self.assertNotIn("ov", r.context)
+        self.assertNotContains(r, "waiting-chip")
+
+    def test_login_page_shows_staff_panel(self):
+        r = self.client.get(reverse("admin:login"))
+        self.assertContains(r, 'class="login-aside"')
+        self.assertContains(r, 'class="date-tile"')

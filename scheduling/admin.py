@@ -16,7 +16,7 @@ from audit.services import log_event
 from core.admin_search import PhoneSearchMixin
 from scheduling.models import Appointment, AvailabilityRule, ExtraHours, Provider, Service, TimeOff
 from scheduling.services import cancel_appointment
-from scheduling.templatetags.reception import wait_badge
+from scheduling.templatetags.reception import person, status_chip, wait_badge
 
 
 @admin.register(Service)
@@ -154,7 +154,7 @@ class AppointmentAdminForm(forms.ModelForm):
 @admin.register(Appointment)
 class AppointmentAdmin(PhoneSearchMixin, AuditedAdminMixin, admin.ModelAdmin):
     form = AppointmentAdminForm
-    list_display = ("when", "queue", "patient_name", "patient_phone", "provider", "service", "status", "source")
+    list_display = ("when", "queue", "patient_name", "patient_phone", "provider", "service", "status_pill", "source")
     list_display_links = ("when",)
     list_filter = (DayFilter, "status", "provider", "service", "source", "cancellation_reason")
     list_select_related = ("patient", "provider", "service")
@@ -233,7 +233,11 @@ class AppointmentAdmin(PhoneSearchMixin, AuditedAdminMixin, admin.ModelAdmin):
 
     @admin.display(description=_("patient"), ordering="patient__full_name")
     def patient_name(self, obj):
-        return obj.patient.full_name
+        return person(obj.patient.full_name)
+
+    @admin.display(description=_("status"), ordering="status")
+    def status_pill(self, obj):
+        return status_chip(obj)
 
     @admin.display(description=_("phone"))
     def patient_phone(self, obj):

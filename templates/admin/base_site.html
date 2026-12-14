@@ -1,15 +1,31 @@
 {% extends "admin/base.html" %}
 {% load i18n static %}
-{# Clinic theme for every staff page: palette in static/css/admin_theme.css, see DESIGN.md. #}
+{# Clinic theme for every staff page: palette and layout in static/css/admin_theme.css, see DESIGN.md. #}
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin_theme.css' %}">{% endblock %}
+
+{# "has-shell": wide screens get the sidebar layout (dark olive column with the clinic name and navigation). #}
+{% block bodyclass %}{% if not is_popup and is_nav_sidebar_enabled and has_permission %}has-shell{% endif %}{% endblock %}
 
 {% block branding %}
 <div id="site-name"><a href="{% url 'admin:index' %}"><span class="mark" aria-hidden="true">{{ site_header|first|upper }}</span><span class="name">{{ site_header|default:_('Django administration') }}</span></a></div>
 {% if user.is_anonymous %}
   {% include "admin/color_theme_toggle.html" %}
+  {# Sign-in page: today's date as the clinic's date tile, and what this area is for. #}
+  <div class="login-aside">
+    <span class="date-tile" aria-hidden="true"><span class="d-dow">{% now "D" %}</span><span class="d-num">{% now "j" %}</span><span class="d-mon">{% now "M" %}</span></span>
+    <p>{% translate "Staff area: calendar, appointments and SMS reminders." %}</p>
+  </div>
 {% endif %}
 {% endblock %}
 
-{% block nav-global %}{% endblock %}
+{% block nav-global %}
+{% if has_permission and perms.scheduling.view_appointment %}
+{% with n=waiting_now %}
+<a class="waiting-chip{% if n %} has-waiting{% endif %}" href="{% url 'admin:scheduling_appointment_changelist' %}?day=today&amp;status__exact=arrived">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+  {% translate "Waiting room" %} <strong>{{ n }}</strong></a>
+{% endwith %}
+{% endif %}
+{% endblock %}

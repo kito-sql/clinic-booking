@@ -22,3 +22,23 @@ def wait_badge(appointment) -> str:
         '<span class="wait" data-arrived="{}" data-tpl="{}">{}</span>',
         int(appointment.arrived_at.timestamp()), text % {"m": "__M__"}, text % {"m": minutes},
     )
+
+
+@register.filter
+def initials(name: str) -> str:
+    """First letters of the first two words: "Hela Mansour" -> "HM". Works for Arabic names too."""
+    words = [w for w in str(name).split() if w[:1].isalpha()]
+    return "".join(w[0] for w in words[:2]).upper()
+
+
+@register.simple_tag
+def status_chip(appointment) -> str:
+    """Status as a small pill with a dot, coloured like the calendar (see DESIGN.md)."""
+    return format_html('<span class="chip st-{}">{}</span>', appointment.status, appointment.get_status_display())
+
+
+@register.simple_tag
+def person(name: str) -> str:
+    """Name with an initials circle (decorative)."""
+    return format_html('<span class="who"><span class="ini" aria-hidden="true">{}</span><span>{}</span></span>',
+                       initials(name), name)

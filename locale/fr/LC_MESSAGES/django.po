@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 21:07+0000\n"
+"POT-Creation-Date: 2026-12-14 21:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -629,7 +629,7 @@ msgstr "langue"
 msgid "send at"
 msgstr "envoyer à"
 
-#: messaging/models.py:71 scheduling/models.py:203
+#: messaging/models.py:71 scheduling/admin.py:238 scheduling/models.py:203
 msgid "status"
 msgstr "statut"
 
@@ -835,15 +835,17 @@ msgstr "Marquer comme absent"
 msgid "All"
 msgstr "Tous"
 
-#: scheduling/admin.py:181
+#: scheduling/admin.py:181 templates/admin/index.html:11
 msgid "Expected"
 msgstr "Attendus"
 
-#: scheduling/admin.py:182
+#: scheduling/admin.py:182 templates/admin/index.html:12
+#: templates/admin/index.html:83
 msgid "Waiting"
 msgstr "En attente"
 
-#: scheduling/admin.py:183
+#: scheduling/admin.py:183 templates/admin/index.html:13
+#: templates/admin/index.html:84
 msgid "Seen"
 msgstr "Vus"
 
@@ -851,12 +853,12 @@ msgstr "Vus"
 msgid "queue"
 msgstr "file"
 
-#: scheduling/admin.py:238
+#: scheduling/admin.py:242
 msgid "phone"
 msgstr "téléphone"
 
-#: scheduling/admin_views.py:165
-#: templates/admin/scheduling/appointment/change_list.html:13
+#: scheduling/admin_views.py:165 templates/admin/index.html:77
+#: templates/admin/scheduling/appointment/change_list.html:15
 #: templates/admin/scheduling/calendar.html:9
 #: templates/admin/scheduling/quick_booking.html:8
 msgid "Calendar"
@@ -905,7 +907,7 @@ msgid "Appointment booked: %(when)s with %(doctor)s."
 msgstr "Rendez-vous enregistré : %(when)s avec %(doctor)s."
 
 #: scheduling/admin_views.py:281
-#: templates/admin/scheduling/appointment/change_list.html:14
+#: templates/admin/scheduling/appointment/change_list.html:16
 #: templates/admin/scheduling/quick_booking.html:9
 msgid "Quick booking"
 msgstr "Réservation rapide"
@@ -1172,46 +1174,91 @@ msgstr "attend depuis %(m)s min"
 msgid "Django site admin"
 msgstr ""
 
-#: templates/admin/base_site.html:9
+#: templates/admin/base_site.html:12
 msgid "Django administration"
 msgstr ""
 
-#: templates/admin/index.html:7
+#: templates/admin/base_site.html:18
+msgid "Staff area: calendar, appointments and SMS reminders."
+msgstr "Espace du personnel : calendrier, rendez-vous et rappels SMS."
+
+#: templates/admin/base_site.html:28 templates/admin/index.html:60
+msgid "Waiting room"
+msgstr "Salle d'attente"
+
+#: templates/admin/index.html:10 templates/admin/index.html:82
+#: templates/admin/scheduling/calendar.html:44
+#, python-format
+msgid "%(n)s appointment"
+msgid_plural "%(n)s appointments"
+msgstr[0] "%(n)s rendez-vous"
+msgstr[1] "%(n)s rendez-vous"
+
+#: templates/admin/index.html:20
 msgid "Shortcuts"
 msgstr "Raccourcis"
 
-#: templates/admin/index.html:11
+#: templates/admin/index.html:23
 msgid "Today's calendar"
 msgstr "Calendrier du jour"
 
-#: templates/admin/index.html:15
+#: templates/admin/index.html:27
 msgid "Walk-in"
 msgstr "Sans rendez-vous"
 
-#: templates/admin/index.html:18
+#: templates/admin/index.html:30
 msgid "Phone booking"
 msgstr "Réservation par téléphone"
 
-#: templates/admin/index.html:22
-#: templates/admin/scheduling/appointment/change_list.html:6
+#: templates/admin/index.html:34
+#: templates/admin/scheduling/appointment/change_list.html:4
+#: templates/admin/scheduling/appointment/change_list.html:8
 msgid "Today's list"
 msgstr "Liste du jour"
 
-#: templates/admin/index.html:25 templates/admin/scheduling/calendar.html:32
+#: templates/admin/index.html:37 templates/admin/scheduling/calendar.html:32
 msgid "Print day list"
 msgstr "Imprimer la liste du jour"
+
+#: templates/admin/index.html:42
+msgid "Next patients"
+msgstr "Prochains patients"
+
+#: templates/admin/index.html:43
+msgid "All expected"
+msgstr "Tous les attendus"
+
+#: templates/admin/index.html:55
+msgid "No more appointments expected today."
+msgstr "Plus aucun rendez-vous attendu aujourd'hui."
+
+#: templates/admin/index.html:61
+msgid "Open"
+msgstr "Ouvrir"
+
+#: templates/admin/index.html:72
+msgid "Nobody is waiting."
+msgstr "Personne n'attend."
+
+#: templates/admin/index.html:76
+msgid "Doctors today"
+msgstr "Médecins du jour"
 
 #: templates/admin/login_otp.html:6
 msgid "Staff sign-in"
 msgstr "Connexion du personnel"
 
-#: templates/admin/login_otp.html:9
+#: templates/admin/login_otp.html:7
+msgid "Sign in with your staff account."
+msgstr "Connectez-vous avec votre compte du personnel."
+
+#: templates/admin/login_otp.html:10
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/login_otp.html:18
+#: templates/admin/login_otp.html:19
 #, python-format
 msgid ""
 "You are authenticated as %(username)s, but are not authorized to access this "
@@ -1223,19 +1270,19 @@ msgstr ""
 "demandez à l'administrateur d'enregistrer un appareil, puis reconnectez-vous "
 "avec un code."
 
-#: templates/admin/login_otp.html:35
+#: templates/admin/login_otp.html:36
 msgid "Show password"
 msgstr "Afficher le mot de passe"
 
-#: templates/admin/login_otp.html:35
+#: templates/admin/login_otp.html:36
 msgid "Hide password"
 msgstr "Masquer le mot de passe"
 
-#: templates/admin/login_otp.html:48
+#: templates/admin/login_otp.html:49
 msgid "Log in"
 msgstr ""
 
-#: templates/admin/login_otp.html:51
+#: templates/admin/login_otp.html:52
 msgid "Sign-ins are recorded in the audit log."
 msgstr "Les connexions sont enregistrées dans le journal d'audit."
 
@@ -1304,13 +1351,6 @@ msgstr "Afficher"
 #: templates/admin/scheduling/calendar.html:33
 msgid "+ Walk-in"
 msgstr "+ Sans rendez-vous"
-
-#: templates/admin/scheduling/calendar.html:44
-#, python-format
-msgid "%(n)s appointment"
-msgid_plural "%(n)s appointments"
-msgstr[0] "%(n)s rendez-vous"
-msgstr[1] "%(n)s rendez-vous"
 
 #: templates/admin/scheduling/calendar.html:63
 msgid "Book this time"
