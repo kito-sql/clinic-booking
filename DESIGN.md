@@ -60,10 +60,17 @@ French/English 17 px. Fixed rem scale: h1 1.45 rem (1.7 rem from 48 rem wide), s
 - **Staff dashboard**: Django admin with its own components untouched; the theme only sets Django's CSS
   variables, sentence-case light module captions, 6 px radii, and adds the shortcut row on the home page.
 - **Calendar**: timetable rhythm (stronger line every hour), sticky doctor header, segmented
-  previous/today/next control, status tints as above.
+  previous/today/next control, status tints as above. Each column header shows its appointment count. On today's
+  day view a clay line marks the current time (the row label turns clay without JavaScript).
+- **Waiting time**: "waiting 12 min" in the arrived (sand) ink, on calendar cards and in the list's
+  queue column. Rendered by the server, kept current by `static/js/calendar_live.js`.
+- **Segmented tabs** (`.seg-tabs`): All / Expected / Waiting / Seen with counts above today's list;
+  the current tab is sea-filled. Same shape as the calendar's previous/today/next control.
 
 ## Rules
 
+- JavaScript: only small local files that enhance a page that already works without them
+  (`calendar_live.js`, `login.js` show/hide password, `print.js`). No inline scripts (CSP `script-src 'self'`).
 - Icons: inline SVG, 2 px stroke, round caps (Lucide-style), `aria-hidden`. Never emoji or Unicode glyphs.
 - Motion: colour transitions of 150 ms on hover only; none with `prefers-reduced-motion`.
 - Focus: 3 px sea ring at 45 % opacity, offset 2 px, on every interactive element.

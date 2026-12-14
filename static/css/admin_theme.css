@@ -61,6 +61,7 @@ html[data-theme="light"],
   --cl-sea: #2d5f7a;
   --cl-sea-soft: #e3edf2;
   --cl-focus: rgba(45, 95, 122, .45);
+  --cl-clay: #a33a2c;
   --st-booked-bg: #e6eef3;     --st-booked-line: #a9c2d2;     --st-booked-ink: #24506a;
   --st-confirmed-bg: #e5efe7;  --st-confirmed-line: #a8c4af;  --st-confirmed-ink: #2f5e3d;
   --st-arrived-bg: #f6eedc;    --st-arrived-line: #d9c08d;    --st-arrived-ink: #6b4e12;
@@ -82,7 +83,7 @@ html[data-theme="light"],
     --button-bg: #4f6f60; --button-hover-bg: #5e7f6e; --default-button-bg: #3b6d88; --default-button-hover-bg: #4a7e9a;
     --close-button-bg: #4e5b53; --close-button-hover-bg: #66736b; --delete-button-bg: #a33a2c; --delete-button-hover-bg: #b9473a;
     --object-tools-bg: #3e5a4e; --object-tools-hover-bg: #4f6f60;
-    --cl-ground: #151a17; --cl-shell: #1d2622; --cl-sea: #9cc2d6; --cl-sea-soft: #27343b; --cl-focus: rgba(156, 194, 214, .5);
+    --cl-ground: #151a17; --cl-shell: #1d2622; --cl-sea: #9cc2d6; --cl-sea-soft: #27343b; --cl-focus: rgba(156, 194, 214, .5); --cl-clay: #e3907f;
     --st-booked-bg: #22323c;    --st-booked-line: #3f5f73;    --st-booked-ink: #c4dce8;
     --st-confirmed-bg: #23332a; --st-confirmed-line: #436b50; --st-confirmed-ink: #c6e0cc;
     --st-arrived-bg: #3a3222;   --st-arrived-line: #7a6232;   --st-arrived-ink: #ecd9ad;
@@ -103,7 +104,7 @@ html[data-theme="dark"] {
   --button-bg: #4f6f60; --button-hover-bg: #5e7f6e; --default-button-bg: #3b6d88; --default-button-hover-bg: #4a7e9a;
   --close-button-bg: #4e5b53; --close-button-hover-bg: #66736b; --delete-button-bg: #a33a2c; --delete-button-hover-bg: #b9473a;
   --object-tools-bg: #3e5a4e; --object-tools-hover-bg: #4f6f60;
-  --cl-ground: #151a17; --cl-shell: #1d2622; --cl-sea: #9cc2d6; --cl-sea-soft: #27343b; --cl-focus: rgba(156, 194, 214, .5);
+  --cl-ground: #151a17; --cl-shell: #1d2622; --cl-sea: #9cc2d6; --cl-sea-soft: #27343b; --cl-focus: rgba(156, 194, 214, .5); --cl-clay: #e3907f;
   --st-booked-bg: #22323c;    --st-booked-line: #3f5f73;    --st-booked-ink: #c4dce8;
   --st-confirmed-bg: #23332a; --st-confirmed-line: #436b50; --st-confirmed-ink: #c6e0cc;
   --st-arrived-bg: #3a3222;   --st-arrived-line: #7a6232;   --st-arrived-ink: #ecd9ad;
@@ -214,3 +215,32 @@ html[data-theme="dark"] #nav-sidebar .module caption, html[data-theme="dark"] #c
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) #nav-sidebar .module caption { background: #26302b; }
 }
+
+/* Today's list: All / Expected / Waiting / Seen. A segmented control, same shape as the calendar's. */
+.seg-tabs { display: inline-flex; margin: 0 0 12px; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; background: var(--body-bg); }
+.seg-tabs a { display: inline-flex; align-items: center; gap: .45rem; padding: 7px 14px; color: var(--body-fg); text-decoration: none; font-size: .85rem; }
+.seg-tabs a + a { border-inline-start: 1px solid var(--border-color); }
+.seg-tabs a:hover { background: var(--cl-sea-soft); color: var(--body-loud-color); }
+.seg-tabs a[aria-current="page"] { background: var(--cl-sea); color: var(--cl-ground); font-weight: 600; }
+.seg-tabs .c { font-variant-numeric: tabular-nums; min-width: 1.4em; padding: 0 .35em; border-radius: 99px; background: var(--darkened-bg); color: var(--body-medium-color); font-size: .78rem; text-align: center; }
+.seg-tabs a[aria-current="page"] .c { background: rgba(127, 127, 127, .25); color: inherit; }
+
+/* "waiting 12 min": the arrived (sand) tint's ink, so it reads as the same state everywhere. */
+.wait { color: var(--st-arrived-ink); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Sign-in: show/hide password button inside the field. */
+body.login .pw-wrap { position: relative; }
+body.login .pw-wrap #id_password { padding-inline-end: 2.9rem; }
+body.login .pw-toggle {
+  position: absolute; inset-inline-end: 3px; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem;
+  display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px;
+  background: transparent; color: var(--body-quiet-color); cursor: pointer; padding: 0;
+}
+body.login .pw-toggle[hidden] { display: none; }
+body.login .pw-toggle:hover { color: var(--body-loud-color); background: var(--darkened-bg); }
+body.login .pw-toggle svg { width: 1.2rem; height: 1.2rem; }
+body.login .pw-toggle .eye-off, body.login .pw-toggle[aria-pressed="true"] .eye { display: none; }
+body.login .pw-toggle[aria-pressed="true"] .eye-off { display: block; }
+#result_list .field-when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#result_list .when-t { font-weight: 600; margin-inline-start: .3rem; }
+#result_list .field-queue { white-space: nowrap; }

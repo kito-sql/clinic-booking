@@ -1,6 +1,7 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static %}
+{% load i18n static reception %}
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin_calendar.css' %}">{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'js/calendar_live.js' %}" defer></script>{% endblock %}
 {% block breadcrumbs %}
 <div class="breadcrumbs">
   <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a> ›
@@ -34,17 +35,18 @@
 </div>
 
 {% if columns %}
-<div class="cal-wrap">
+<div class="cal-wrap"{% if show_now %} data-now="{{ now_epoch }}" data-step="{{ step_minutes }}"{% endif %}>
 <table class="cal">
   <thead><tr>
     <th class="cal-time"></th>
     {% for col in columns %}
-    <th>{% if mode == "day" %}{{ col.label }}{% else %}<a href="?view=day&amp;date={{ col.day|date:'Y-m-d' }}">{{ col.day|date:"D j M" }}</a>{% endif %}</th>
+    <th>{% if mode == "day" %}{{ col.label }}{% else %}<a href="?view=day&amp;date={{ col.day|date:'Y-m-d' }}">{{ col.day|date:"D j M" }}</a>{% endif %}
+      <span class="cal-count">{% blocktranslate count n=col.count trimmed %}{{ n }} appointment{% plural %}{{ n }} appointments{% endblocktranslate %}</span></th>
     {% endfor %}
   </tr></thead>
   <tbody>
-  {% for row, cells in grid %}
-    <tr{% if row|time:"i" == "00" %} class="hour"{% endif %}>
+  {% for row, cells, is_now in grid %}
+    <tr class="{% if row|time:'i' == '00' %}hour{% endif %}{% if is_now %} now{% endif %}"{% if show_now %} data-t="{{ row|date:'U' }}"{% endif %}>
       <th class="cal-time">{{ row|time:"H:i" }}</th>
       {% for cell in cells %}
         {% if cell.kind == "block" %}
@@ -53,7 +55,7 @@
             <a class="appt st-{{ a.status }}" href="{% url 'admin:scheduling_appointment_change' a.pk %}">
               <span class="t">{{ a.start_at|time:"H:i" }}–{{ a.end_at|time:"H:i" }}{% if a.queue_number %} · #{{ a.queue_number }}{% endif %}</span>
               <span class="n">{{ a.patient.full_name }}</span>
-              <span class="s">{{ a.service.name }} · {{ a.get_status_display }}</span>
+              <span class="s">{{ a.service.name }} · {% wait_badge a as wait %}{% if wait %}{{ wait }}{% else %}{{ a.get_status_display }}{% endif %}</span>
             </a>
             {% endfor %}
           </td>

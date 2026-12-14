@@ -176,6 +176,8 @@ to avoid extra packages.
   and a printable ticket) → completed, or no-show / cancelled (cancellation reason from a fixed list).
   "Book follow-up" on an appointment, a soft warning when a patient already has an appointment that day,
   one-off extra hours per doctor, and a printable day list (no phone numbers on paper).
+  Today's list has All / Expected / Waiting / Seen tabs (Waiting is in queue order and shows how long each
+  patient has waited); the calendar shows a count per doctor and a line at the current time.
 * **SMS reminders (outbox).** Saving an appointment plans its messages in the same database transaction
   (`messaging/planner.py`): by default 24 h and 2 h before (*SMS reminders → Reminder rules*; an optional
   booking confirmation is off by default because each SMS costs money). Messages are only sent between

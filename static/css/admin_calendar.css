@@ -84,3 +84,13 @@
 .q-check { display: inline-flex; gap: .5rem; align-items: center; font-weight: 600; }
 .q-submit { margin: 1rem 0 0; }
 .q-submit input { padding: .65rem 1.6rem; font-size: .95rem; height: auto; }
+
+/* Column header: appointment count under the doctor or day. */
+.cal-count { display: block; font-weight: 400; font-size: .75rem; color: var(--body-quiet-color); font-variant-numeric: tabular-nums; }
+
+/* Current time: the row label turns clay (works without JS); calendar_live.js draws the exact line. */
+.cal-wrap { position: relative; }
+.cal tr.now .cal-time { color: var(--cl-clay); font-weight: 700; }
+.now-line { position: absolute; inset-inline-start: 4.2rem; height: 0; border-top: 2px solid var(--cl-clay); z-index: 2; pointer-events: none; }
+.now-line::before { content: ""; position: absolute; inset-inline-start: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--cl-clay); }
+.appt .wait { color: inherit; }
