@@ -27,7 +27,7 @@ def wait_badge(appointment) -> str:
 @register.filter
 def initials(name: str) -> str:
     """First letters of the first two words: "Hela Mansour" -> "HM". Works for Arabic names too."""
-    words = [w for w in str(name).split() if w[:1].isalpha()]
+    words = [w for w in str(name).split() if w[:1].isalpha() and not w.endswith(".")]  # skip "Dr."
     return "".join(w[0] for w in words[:2]).upper()
 
 
@@ -37,8 +37,14 @@ def status_chip(appointment) -> str:
     return format_html('<span class="chip st-{}">{}</span>', appointment.status, appointment.get_status_display())
 
 
+@register.filter
+def tone(name: str) -> int:
+    """A stable 0-4 colour tone for an initials circle, so the same person always looks the same."""
+    return sum(ord(c) for c in str(name)) % 5
+
+
 @register.simple_tag
 def person(name: str) -> str:
     """Name with an initials circle (decorative)."""
-    return format_html('<span class="who"><span class="ini" aria-hidden="true">{}</span><span>{}</span></span>',
-                       initials(name), name)
+    return format_html('<span class="who"><span class="ini tone-{}" aria-hidden="true">{}</span><span>{}</span></span>',
+                       tone(name), initials(name), name)

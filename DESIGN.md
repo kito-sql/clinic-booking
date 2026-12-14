@@ -1,4 +1,4 @@
-# Design system: "Olive grove and sea"
+# Design system: "Olive grove and sea" (patient pages) and "Meadow" (staff pages)
 
 Calm, plain and professional. Every surface is a working screen (patients book, reception runs the day),
 so the interface stays familiar: standard controls, one system font stack, no decoration that does not
@@ -39,7 +39,7 @@ the olive shell frames every screen (header bar, date tile).
 
 ## Type
 
-One family: the platform's UI font (`system-ui`, Segoe UI, Roboto, Noto Sans, Noto Sans Arabic, Tahoma).
+Patient pages: one family, the platform's UI font (`system-ui`, Segoe UI, Roboto, Noto Sans, Noto Sans Arabic, Tahoma).
 No web fonts: nothing is loaded from third parties, pages stay small. Arabic pages use 18 px body text,
 French/English 17 px. Fixed rem scale: h1 1.45 rem (1.7 rem from 48 rem wide), section 1 rem, labels
 0.85–0.9 rem. Weights 400 / 600 / 700 only. Times and dates use tabular numerals.
@@ -57,25 +57,34 @@ French/English 17 px. Fixed rem scale: h1 1.45 rem (1.7 rem from 48 rem wide), s
   neutral with a strong border, sea on hover/press.
 - **Buttons**: primary = sea fill; secondary = surface with border; destructive = clay fill only on the
   final confirmation, otherwise a quiet clay text button.
-- **Staff shell** (≥ 1024 px): a full-height olive column holds the clinic mark and the navigation
-  (icons as CSS masks, current page in a lighter fill, "+" add links); the work area sits on the ground
-  with a top row (waiting-room chip at the start, user links at the end) and content on cards (10 px
-  radius, hairline border, faint shadow). Done in CSS over Django's own markup (`#header`, `#main` become
-  `display: contents` inside a grid); below 1024 px Django's standard responsive layout applies.
-- **Staff home ("Today")**: date as the title with a one-line summary, shortcut buttons, then cards:
-  next patients, waiting room (queue number, waiting time), doctors today. Staff without appointment
-  access get Django's app list.
-- **Status chip**: pill with a dot in the status tint (list, home). **Initials circle** beside names.
-- **Sign-in**: two panels from 900 px: olive panel with the clinic mark, today's date as the sand date
-  tile (the patient pages' signature) and one factual line; the form on the ground. No slogan, no
-  illustration. On phones: a single card with the olive header.
-- **Calendar**: timetable rhythm (stronger line every hour), sticky doctor header, segmented
-  previous/today/next control, status tints as above. Each column header shows its appointment count. On today's
-  day view a clay line marks the current time (the row label turns clay without JavaScript).
-- **Waiting time**: "waiting 12 min" in the arrived (sand) ink, on calendar cards and in the list's
-  queue column. Rendered by the server, kept current by `static/js/calendar_live.js`.
-- **Segmented tabs** (`.seg-tabs`): All / Expected / Waiting / Seen with counts above today's list;
-  the current tab is sea-filled. Same shape as the calendar's previous/today/next control.
+
+## Staff side: "Meadow" (decided 2026-12-14)
+
+The staff pages (Django admin, `static/css/admin_theme.css`, `admin_calendar.css`) follow the Meadow
+mock-up the clinic chose, with this project's own content. Patient pages keep the olive-and-sea system
+above.
+
+- **Palette**: ground `#f4f6f3`, cards `#ffffff` with border `#e2e8e4`, sidebar and titles deep teal
+  `#17363a`, actions teal `#2f7a72`, mint `#cfe6dd` / `#e8f2ee`, muted text `#5b6b6c`, current-time
+  orange `#c7642a`. Tokens `--m-*` in `admin_theme.css` (light and dark).
+- **Type**: Figtree (interface) and Newsreader (page titles, clinic name), self-hosted in
+  `static/fonts/` (SIL OFL, `OFL.txt`) and never loaded from Google. Arabic falls back to system fonts.
+- **Shell** (≥ 1024 px): fixed deep-teal sidebar with the clinic mark, navigation (20 px icons, active
+  item `#2a4e50`) and a user card at the bottom; top bar with the waiting-room chip and the theme
+  toggle; content on 16 px-radius cards. Below 1024 px Django's own layout in the same colours.
+- **Home ("Today")**: serif date title and summary line, shortcut buttons, four stat cards (appointments
+  with a seen bar, expected, waiting, seen), "Next patients" table, the waiting room as the dark
+  highlight card, doctors today with initials and status pills.
+- **Status pills** (dot + label): booked = white outline, confirmed = blue, arrived = amber,
+  completed = grey, no-show = red, cancelled = struck through.
+- **Initials circles**: five soft tones chosen from the name, so a person always gets the same colour.
+- **Sign-in**: split screen. Left: deep-teal panel with the clinic mark, today's date, "Staff area" and
+  one line of what it is for, over Meadow's hills illustration. Right: serif heading, fields with
+  icons, show/hide password, teal button, audit note. Phones: the panel becomes a band above the form.
+- **Calendar**: separate previous/next buttons, mint "Today" pill, doctor columns with initials and
+  appointment counts, rounded blocks in the status tints, orange current-time line.
+- **Waiting time**: "waiting 12 min" in amber, kept current by `static/js/calendar_live.js`.
+- **Segmented tabs** (`.seg-tabs`): grey track, white current tab, counts in small pills.
 
 ## Rules
 

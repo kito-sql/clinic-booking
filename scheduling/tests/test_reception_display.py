@@ -136,4 +136,6 @@ class StaffHomeTests(TestCase):
     def test_login_page_shows_staff_panel(self):
         r = self.client.get(reverse("admin:login"))
         self.assertContains(r, 'class="login-aside"')
-        self.assertContains(r, 'class="date-tile"')
+        self.assertContains(r, 'class="login-art"')
+        self.assertContains(r, "fonts/fonts.css")  # self-hosted fonts, no third party
+        self.assertNotContains(r, "googleapis")

@@ -1,31 +1,64 @@
 {% extends "admin/base.html" %}
-{% load i18n static %}
-{# Clinic theme for every staff page: palette and layout in static/css/admin_theme.css, see DESIGN.md. #}
+{% load i18n static reception %}
+{# Staff pages, "Meadow" layout: palette, fonts and layout in static/css/admin_theme.css, see DESIGN.md. #}
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 
-{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin_theme.css' %}">{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'fonts/fonts.css' %}"><link rel="stylesheet" href="{% static 'css/admin_theme.css' %}">{% endblock %}
 
-{# "has-shell": wide screens get the sidebar layout (dark olive column with the clinic name and navigation). #}
+{# "has-shell": wide screens get the fixed dark sidebar (clinic, navigation, user card). #}
 {% block bodyclass %}{% if not is_popup and is_nav_sidebar_enabled and has_permission %}has-shell{% endif %}{% endblock %}
 
 {% block branding %}
-<div id="site-name"><a href="{% url 'admin:index' %}"><span class="mark" aria-hidden="true">{{ site_header|first|upper }}</span><span class="name">{{ site_header|default:_('Django administration') }}</span></a></div>
+<div id="site-name"><a href="{% url 'admin:index' %}">
+  <span class="mark" aria-hidden="true">{{ site_header|first|upper }}</span>
+  <span class="name-wrap"><span class="name">{{ site_header|default:_('Django administration') }}</span>{% if not user.is_anonymous %}<span class="name-sub">{% translate "Staff area" %}</span>{% endif %}</span>
+</a></div>
 {% if user.is_anonymous %}
   {% include "admin/color_theme_toggle.html" %}
-  {# Sign-in page: today's date as the clinic's date tile, and what this area is for. #}
+  {# Sign-in page, left panel. #}
   <div class="login-aside">
-    <span class="date-tile" aria-hidden="true"><span class="d-dow">{% now "D" %}</span><span class="d-num">{% now "j" %}</span><span class="d-mon">{% now "M" %}</span></span>
-    <p>{% translate "Staff area: calendar, appointments and SMS reminders." %}</p>
+    <p class="eyebrow">{% now "l j F" %}</p>
+    <p class="headline">{% translate "Staff area" %}</p>
+    <p class="lede">{% translate "Calendar, appointments and SMS reminders." %}</p>
   </div>
+  <svg class="login-art" aria-hidden="true" viewBox="0 0 720 900" preserveAspectRatio="xMidYMax slice">
+    <circle cx="560" cy="250" r="120" fill="#2A4E50"/><circle cx="560" cy="250" r="70" fill="#35605F"/>
+    <path d="M0 640 C 140 560, 280 600, 400 650 S 640 700, 720 620 L 720 900 L 0 900 Z" fill="#1F4245"/>
+    <path d="M0 720 C 160 660, 300 700, 440 740 S 640 760, 720 710 L 720 900 L 0 900 Z" fill="#24504F"/>
+    <path d="M0 800 C 180 760, 340 790, 480 820 S 660 830, 720 800 L 720 900 L 0 900 Z" fill="#2D5F5A"/>
+    <g fill="none" stroke="#5E8C83" stroke-width="2" stroke-linecap="round"><path d="M120 700 C 120 640, 150 600, 190 580"/><path d="M150 625 C 175 615, 190 600, 196 585"/><path d="M600 760 C 600 710, 625 680, 655 665"/></g>
+  </svg>
+{% endif %}
+{% endblock %}
+
+{% block usertools %}
+{% if has_permission %}
+{% firstof user.get_short_name user.get_username as uname %}
+<div id="user-tools" class="user-card">
+  <span class="ini tone-{{ uname|tone }}" aria-hidden="true">{{ uname|initials }}</span>
+  <div class="uc-main">
+    <span class="uc-name">{% translate 'Welcome,' %} <strong>{{ uname }}</strong></span>
+    <span class="uc-links">
+      {% if site_url %}<a href="{{ site_url }}">{% translate 'View site' %}</a>{% endif %}
+      {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a>{% endif %}
+      <form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">{% translate 'Log out' %}</button></form>
+    </span>
+  </div>
+</div>
 {% endif %}
 {% endblock %}
 
 {% block nav-global %}
-{% if has_permission and perms.scheduling.view_appointment %}
+{% if has_permission %}
 {% with n=waiting_now %}
-<a class="waiting-chip{% if n %} has-waiting{% endif %}" href="{% url 'admin:scheduling_appointment_changelist' %}?day=today&amp;status__exact=arrived">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-  {% translate "Waiting room" %} <strong>{{ n }}</strong></a>
+<div class="topbar">
+  {% if perms.scheduling.view_appointment %}
+  <a class="waiting-chip{% if n %} has-waiting{% endif %}" href="{% url 'admin:scheduling_appointment_changelist' %}?day=today&amp;status__exact=arrived">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    {% translate "Waiting room" %} <strong>{{ n }}</strong></a>
+  {% endif %}
+  {% include "admin/color_theme_toggle.html" %}
+</div>
 {% endwith %}
 {% endif %}
 {% endblock %}

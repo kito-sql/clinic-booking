@@ -94,3 +94,37 @@
 .now-line { position: absolute; inset-inline-start: 4.2rem; height: 0; border-top: 2px solid var(--cl-clay); z-index: 2; pointer-events: none; }
 .now-line::before { content: ""; position: absolute; inset-inline-start: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--cl-clay); }
 .appt .wait { color: inherit; }
+
+/* ---- Meadow look (overrides above) ------------------------------------------------------ */
+.cal-bar { gap: 12px 16px; margin: 0 0 20px; }
+.cal-nav { border: 0; border-radius: 0; overflow: visible; gap: 8px; align-items: center; }
+.cal-nav a {
+  min-width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-color); border-radius: 12px;
+  background: var(--body-bg); color: var(--body-loud-color); box-shadow: var(--m-shadow);
+}
+.cal-nav a + a { border-inline-start: 1px solid var(--border-color); }
+.cal-nav a:nth-child(2) { order: 3; min-width: 0; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--m-mint-soft); color: var(--m-teal); font-weight: 600; box-shadow: none; }
+.cal-nav a:nth-child(3) { order: 2; }
+.cal-nav a:hover { background: var(--m-mint-soft); }
+.cal-nav svg { width: 20px; height: 20px; }
+.cal-title { font-size: 1.35rem; font-weight: 600; }
+.cal-form input, .cal-form select { height: 44px; border-radius: 12px; padding: 0 12px; }
+.cal-bar .button { height: 44px; padding: 0 18px; border-radius: 12px; font-size: .9rem; }
+.cal-wrap { border-radius: 16px; border-color: var(--m-line); }
+.cal thead th { background: var(--m-head-bg); padding: 14px 12px; text-align: start; font-size: .94rem; border-block-end: 1px solid var(--m-line); }
+.cal-doc { display: flex; align-items: center; gap: 10px; }
+.cal-doc .ini { width: 34px; height: 34px; font-size: .75rem; }
+.cal-count { font-size: .8rem; color: var(--m-muted); }
+.cal .cal-time { background: var(--body-bg); color: var(--m-muted); font-size: .78rem; }
+.cal-closed { background: repeating-linear-gradient(135deg, transparent 0 8px, rgba(91, 107, 108, .07) 8px 9px); }
+.appt { border-radius: 8px; padding: .35rem .55rem; font-size: .82rem; }
+.appt .n { font-size: .86rem; }
+.st-booked { border-color: var(--st-booked-line); }
+.cal-legend .appt { border-radius: 999px; padding: .25rem .75rem; }
+.now-line, .now-line::before { border-color: var(--m-now); }
+.now-line::before { background: var(--m-now); }
+.cal tr.now .cal-time { color: var(--m-now); }
+.q-group { border-radius: 16px; border-color: var(--m-line); background: var(--body-bg); padding: 1.1rem 1.3rem .5rem; box-shadow: var(--m-shadow); }
+.qf input, .qf select { height: 44px; border-radius: 12px; }
+.q-sameday { border-radius: 12px; }
+.q-note { border-radius: 10px; }

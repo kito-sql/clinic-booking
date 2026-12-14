@@ -40,8 +40,9 @@
   <thead><tr>
     <th class="cal-time"></th>
     {% for col in columns %}
-    <th>{% if mode == "day" %}{{ col.label }}{% else %}<a href="?view=day&amp;date={{ col.day|date:'Y-m-d' }}">{{ col.day|date:"D j M" }}</a>{% endif %}
-      <span class="cal-count">{% blocktranslate count n=col.count trimmed %}{{ n }} appointment{% plural %}{{ n }} appointments{% endblocktranslate %}</span></th>
+    <th><span class="cal-doc">{% if mode == "day" %}<span class="ini tone-{{ col.label|tone }}" aria-hidden="true">{{ col.label|initials }}</span>{% endif %}
+      <span>{% if mode == "day" %}{{ col.label }}{% else %}<a href="?view=day&amp;date={{ col.day|date:'Y-m-d' }}">{{ col.day|date:"D j M" }}</a>{% endif %}
+      <span class="cal-count">{% blocktranslate count n=col.count trimmed %}{{ n }} appointment{% plural %}{{ n }} appointments{% endblocktranslate %}</span></span></span></th>
     {% endfor %}
   </tr></thead>
   <tbody>
