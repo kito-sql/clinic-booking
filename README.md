@@ -1,5 +1,7 @@
 # Clinic booking & reminders
 
+[![CI](https://github.com/kito-sql/clinic-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/kito-sql/clinic-booking/actions/workflows/ci.yml)
+
 Appointment booking and SMS reminders for a single private clinic in Tunisia.
 It is companion software, **not a medical record**: it stores only the patient's name, mobile number and SMS
 language, plus the appointment's time, service, doctor and status.
