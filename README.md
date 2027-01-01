@@ -111,8 +111,8 @@ Undo the `compose.yml` change afterwards; it exposes the dev server to your whol
 | The page shows an error after pulling new code | Run `docker compose run --rm app python manage.py migrate`. |
 | You forgot the admin password | Run `docker compose run --rm app python manage.py changepassword <username>`. |
 
-This is the developer guide. A runbook for a non-technical IT person (deploying on a server, backups,
-restores, "SMS stopped sending") comes in milestone (e).
+This is the developer guide. To run the app on a server (deploy, update, roll back, back up, restore, "SMS stopped
+sending"), see [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 ## Where things are
 
@@ -147,6 +147,7 @@ The compiled `.mo` files are committed, so a deployment needs no extra step.
 | `patients/` | `Patient` (name, phone, SMS language) |
 | `scheduling/` | doctors, services, weekly availability, time off, appointments (with the double-booking constraint), slot engine (`slots.py`), booking operations (`services.py`), patient-link tokens, reception calendar |
 | `booking/` | public booking pages and patient links (templates in `booking/templates/booking/`) |
+| `deploy/`, `docs/RUNBOOK.md` | production stack (Caddy, gunicorn, dispatcher), backup and restore scripts, and how to operate them |
 | `DESIGN.md`, `PRODUCT.md` | visual system (colours, components, rules) and the design brief; read before changing any page |
 | `messaging/` | SMS reminders: rules, outbox, planner (`planner.py`), SMS wording (`texts.py`), dispatcher, channels (`channels/`: console, generic HTTP gateway, WhatsApp placeholder) |
 
@@ -186,8 +187,7 @@ to avoid extra packages.
   08:00 and 20:00 (clinic settings): a reminder due at 07:00 goes out at 20:00 the evening before. Two
   reminders less than 3 hours apart are merged into one. Moving an appointment replaces its reminders;
   cancelling removes them, and a cancellation by the clinic (e.g. doctor absent) sends the patient a notice.
-* **Each SMS is sent once.** `dispatch_messages` (every minute in dev, every 2 minutes via a systemd timer
-  in production) takes a PostgreSQL lock, claims due messages with `FOR UPDATE SKIP LOCKED` and marks them
+* **Each SMS is sent once.** `dispatch_messages` (every minute, in its own container) takes a PostgreSQL lock, claims due messages with `FOR UPDATE SKIP LOCKED` and marks them
   "sending" before calling the gateway. Errors that certainly did not reach the gateway are retried after
   1, 5, 15 and 60 minutes. If the outcome is uncertain (timeout, crash mid-send) the message becomes
   **unknown** and is never resent automatically: staff see it under *Outgoing messages*, and an admin can
@@ -203,4 +203,4 @@ to avoid extra packages.
 * **2FA.** Optional. Any staff member with an enrolled TOTP device must enter a code; groups listed in
   `STAFF_2FA_REQUIRED_GROUPS` are forced to use it. An admin enrols devices under *TOTP devices*.
 * **Privacy.** Phone numbers are masked in logs and in the audit trail. There are no third-party scripts,
-  fonts or CDNs. See `docs/` (milestone e) for the privacy notes and runbook.
+  fonts or CDNs. See [docs/RUNBOOK.md](docs/RUNBOOK.md) for the privacy notes.

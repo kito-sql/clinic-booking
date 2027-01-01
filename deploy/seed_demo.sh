@@ -8,11 +8,12 @@ if [ "$($compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -A
   echo "Refusing: this database already has patients."; exit 1
 fi
 
-# One temporary container: Faker is never installed in the production image.
+# A temporary development image: Faker is never installed in the production image.
+docker build -q --target app --build-arg REQUIREMENTS=requirements-dev.txt -t clinic-booking:demo-seed .. > /dev/null
+trap 'docker rmi clinic-booking:demo-seed > /dev/null 2>&1 || true' EXIT
 # One transaction: the development passwords never become usable on a public site.
-$compose run --rm -T --no-deps --user root --cap-add DAC_OVERRIDE app sh -c '
-python -m ensurepip -q 2>/dev/null && python -m pip install -q --root-user-action=ignore $(grep -o "^Faker==[0-9.]*" requirements-dev.txt) 2>/dev/null
-python manage.py shell -v 0' <<'PY'
+docker run --rm -i --network clinic-prod_default --env-file .env -e POSTGRES_HOST=db clinic-booking:demo-seed \
+  python manage.py shell -v 0 <<'PY'
 import io, secrets
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
