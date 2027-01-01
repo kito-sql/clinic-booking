@@ -1456,3 +1456,51 @@ msgstr "Votre numéro"
 #: templates/admin/scheduling/ticket.html:21
 msgid "Please wait until your number is called."
 msgstr "Veuillez attendre l'appel de votre numéro."
+
+#: templates/admin/scheduling/report.html
+msgid "Reports"
+msgstr "Rapports"
+
+#: templates/admin/scheduling/report.html
+msgid "Month"
+msgstr "Mois"
+
+#: templates/admin/scheduling/report.html
+msgid "Previous month"
+msgstr "Mois précédent"
+
+#: templates/admin/scheduling/report.html
+msgid "Next month"
+msgstr "Mois suivant"
+
+#: templates/admin/scheduling/report.html
+msgid "No-shows"
+msgstr "Absences"
+
+#: templates/admin/scheduling/report.html
+msgid "of finished appointments"
+msgstr "des rendez-vous terminés"
+
+#: templates/admin/scheduling/report.html
+msgid "Cancellations"
+msgstr "Annulations"
+
+#: templates/admin/scheduling/report.html
+msgid "By doctor"
+msgstr "Par médecin"
+
+#: templates/admin/scheduling/report.html
+msgid "No appointments this month."
+msgstr "Aucun rendez-vous ce mois-ci."
+
+#: templates/admin/scheduling/report.html
+msgid "SMS messages"
+msgstr "Messages SMS"
+
+#: templates/admin/scheduling/report.html
+msgid "No SMS this month."
+msgstr "Aucun SMS ce mois-ci."
+
+#: templates/admin/scheduling/report.html
+msgid "Cancellation reasons"
+msgstr "Motifs d'annulation"

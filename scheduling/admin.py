@@ -252,6 +252,7 @@ class AppointmentAdmin(PhoneSearchMixin, AuditedAdminMixin, admin.ModelAdmin):
 
     def get_urls(self):
         from scheduling.admin_views import calendar_view, print_day_view, quick_booking_view, ticket_view
+        from scheduling.reports import report_view
 
         def view(fn):
             return self.admin_site.admin_view(lambda request, *a, **kw: fn(self, request, *a, **kw))
@@ -259,6 +260,7 @@ class AppointmentAdmin(PhoneSearchMixin, AuditedAdminMixin, admin.ModelAdmin):
         custom = [
             path("calendar/", view(calendar_view), name="scheduling_appointment_calendar"),
             path("quick/", view(quick_booking_view), name="scheduling_appointment_quick"),
+            path("report/", view(report_view), name="scheduling_appointment_report"),
             path("print-day/", view(print_day_view), name="scheduling_appointment_print_day"),
             path("<int:pk>/ticket/", view(ticket_view), name="scheduling_appointment_ticket"),
         ]

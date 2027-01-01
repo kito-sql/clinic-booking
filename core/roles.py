@@ -30,7 +30,7 @@ ROLE_PERMISSIONS: dict[str, dict[str, list[str]]] = {
     },
     MANAGER: {
         "patients.patient": ["view"],
-        "scheduling.appointment": ["view"],
+        "scheduling.appointment": ["view", "report"],
         "scheduling.provider": ["view"],
         "scheduling.service": ["view"],
         "scheduling.availabilityrule": ["view"],

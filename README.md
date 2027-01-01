@@ -6,10 +6,10 @@ Appointment booking and SMS reminders for a single private clinic in Tunisia.
 It is companion software, **not a medical record**: it stores only the patient's name, mobile number and SMS
 language, plus the appointment's time, service, doctor and status.
 
-Status: **milestone (c)**: (a) models, staff dashboard, roles and audit log; (b) the slot engine, the public
+Status: **milestone (e)**: (a) models, staff dashboard, roles and audit log; (b) the slot engine, the public
 booking page (FR/AR/EN, RTL), patient links to cancel or reschedule, and the reception calendar with walk-in booking;
-(c) SMS reminders through an outbox with a fake (console) SMS provider.
-Next: (d) reports, (e) deployment & backups.
+(c) SMS reminders through an outbox with a fake (console) SMS provider; (d) a monthly report for the manager;
+(e) a production stack with tested backups.
 
 ## Getting started (development, Windows)
 
@@ -120,7 +120,7 @@ sending"), see [docs/RUNBOOK.md](docs/RUNBOOK.md).
 |---|---|---|
 | `/` | patients | booking page (redirects to `/fr/`, `/ar/` or `/en/` by browser language) |
 | `/m/<code>` | patients | short link from SMS: view, cancel or reschedule one appointment |
-| `/staff/` | staff | dashboard. *Appointments → Calendar* / *Quick booking* |
+| `/staff/` | staff | dashboard. *Appointments → Calendar* / *Quick booking*. Managers also get *Reports* on the home page |
 | `/healthz` | monitoring | `{"status": "ok"}` when the app and database are up; `checks.dispatcher` is `stale` if reminders stopped being sent |
 | `/hooks/sms-status/<secret>/` | SMS gateway | delivery reports (only when `SMS_WEBHOOK_SECRET` is set) |
 

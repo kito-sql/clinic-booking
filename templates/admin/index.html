@@ -35,6 +35,11 @@
   <a class="btn" href="{% url 'admin:scheduling_appointment_print_day' %}?date={{ today }}" target="_blank" rel="noopener">
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
     {% translate "Print day list" %}</a>
+  {% if perms.scheduling.report_appointment %}
+  <a class="btn" href="{% url 'admin:scheduling_appointment_report' %}">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 17v-5M13 17V7M18 17v-8"/></svg>
+    {% translate "Reports" %}</a>
+  {% endif %}
 </nav>
 
 <section class="stats" aria-label="{% translate 'Today' %}">

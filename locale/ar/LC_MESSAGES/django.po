@@ -1434,3 +1434,51 @@ msgstr "رقمك"
 #: templates/admin/scheduling/ticket.html:21
 msgid "Please wait until your number is called."
 msgstr "يرجى الانتظار حتى يُنادى رقمك."
+
+#: templates/admin/scheduling/report.html
+msgid "Reports"
+msgstr "التقارير"
+
+#: templates/admin/scheduling/report.html
+msgid "Month"
+msgstr "الشهر"
+
+#: templates/admin/scheduling/report.html
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+#: templates/admin/scheduling/report.html
+msgid "Next month"
+msgstr "الشهر التالي"
+
+#: templates/admin/scheduling/report.html
+msgid "No-shows"
+msgstr "حالات الغياب"
+
+#: templates/admin/scheduling/report.html
+msgid "of finished appointments"
+msgstr "من المواعيد المنتهية"
+
+#: templates/admin/scheduling/report.html
+msgid "Cancellations"
+msgstr "الإلغاءات"
+
+#: templates/admin/scheduling/report.html
+msgid "By doctor"
+msgstr "حسب الطبيب"
+
+#: templates/admin/scheduling/report.html
+msgid "No appointments this month."
+msgstr "لا توجد مواعيد هذا الشهر."
+
+#: templates/admin/scheduling/report.html
+msgid "SMS messages"
+msgstr "الرسائل القصيرة"
+
+#: templates/admin/scheduling/report.html
+msgid "No SMS this month."
+msgstr "لا توجد رسائل قصيرة هذا الشهر."
+
+#: templates/admin/scheduling/report.html
+msgid "Cancellation reasons"
+msgstr "أسباب الإلغاء"
