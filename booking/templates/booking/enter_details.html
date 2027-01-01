@@ -1,28 +1,25 @@
 {% extends "booking/base.html" %}{% load i18n %}
 {% block content %}
 {% include "booking/_steps.html" %}
-<p class="back"><a href="{{ slots_url }}">{% translate "Back" %}</a></p>
+{% include "booking/_back.html" with href=slots_url %}
 <h1>{% translate "Your details" %}</h1>
-<div class="summary">
-  <p><strong>{{ start|date:"l j F" }}</strong> · <span dir="ltr">{{ start|time:"H:i" }}</span></p>
-  <p class="muted">{{ service.name }}{% if provider %} · {{ provider.display_name }}{% endif %}</p>
-</div>
-<form method="post" novalidate>
+{% include "booking/_apcard.html" with when=start service=service provider=provider %}
+<form method="post" class="form" novalidate>
   {% csrf_token %}
   {{ form.rendered }}
   {% if form.non_field_errors %}<p class="msg msg-error">{{ form.non_field_errors|join:" " }}</p>{% endif %}
-  <div class="field">
+  <div class="field{% if form.full_name.errors %} has-error{% endif %}">
     <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
     {{ form.full_name }}
     {% for e in form.full_name.errors %}<p class="err">{{ e }}</p>{% endfor %}
   </div>
-  <div class="field">
+  <div class="field{% if form.phone.errors %} has-error{% endif %}">
     <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
     <div class="phone"><span dir="ltr">+216</span>{{ form.phone }}</div>
     <p class="help">{{ form.phone.help_text }}</p>
     {% for e in form.phone.errors %}<p class="err">{{ e }}</p>{% endfor %}
   </div>
-  <div class="field check">
+  <div class="field check{% if form.consent.errors %} has-error{% endif %}">
     {{ form.consent }}
     <label for="{{ form.consent.id_for_label }}">{{ form.consent.label }}</label>
     {% for e in form.consent.errors %}<p class="err">{{ e }}</p>{% endfor %}

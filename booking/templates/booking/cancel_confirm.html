@@ -1,15 +1,12 @@
 {% extends "booking/base.html" %}{% load i18n %}
 {% block title %}{% translate "Cancel the appointment" %}{% endblock %}
 {% block content %}
-<p class="back"><a href="{% url 'booking:manage' token %}">{% translate "Back" %}</a></p>
+{% url 'booking:manage' token as back_url %}{% include "booking/_back.html" with href=back_url %}
 <h1>{% translate "Cancel the appointment?" %}</h1>
-<div class="summary">
-  <p><strong>{{ appointment.start_at|date:"l j F Y" }}</strong> · <span dir="ltr">{{ appointment.start_at|time:"H:i" }}</span></p>
-  <p>{{ appointment.service.name }} · {{ appointment.provider.display_name }}</p>
-</div>
-<form method="post">
+{% include "booking/_apcard.html" with when=appointment.start_at service=appointment.service provider=appointment.provider %}
+<form method="post" class="actions">
   {% csrf_token %}
   <button type="submit" class="btn btn-danger">{% translate "Yes, cancel it" %}</button>
+  <a class="btn btn-secondary" href="{% url 'booking:manage' token %}">{% translate "No, keep my appointment" %}</a>
 </form>
-<p><a href="{% url 'booking:manage' token %}">{% translate "No, keep my appointment" %}</a></p>
 {% endblock %}

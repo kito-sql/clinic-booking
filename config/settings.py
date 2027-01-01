@@ -179,6 +179,8 @@ if not DEBUG:
     SECURE_REDIRECT_EXEMPT = [r"^healthz$"]
     SECURE_HSTS_SECONDS = int(env("DJANGO_HSTS_SECONDS", "31536000"))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    # HSTS covers this host only: other subdomains may not use HTTPS, and preload lists are hard to leave.
+    SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
 # Content-Security-Policy (core.middleware). Only our own origin: no CDNs, fonts or trackers.
 CONTENT_SECURITY_POLICY = (

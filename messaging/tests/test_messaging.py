@@ -349,7 +349,6 @@ class HttpChannelTests(TestCase):
         self.assertEqual(request.get_header("Authorization"), "Bearer t")
 
     def test_error_classification(self):
-        import socket
         import urllib.error
 
         channel = HttpSmsChannel()
@@ -358,7 +357,7 @@ class HttpChannelTests(TestCase):
             (urllib.error.HTTPError("u", 429, "x", {}, None), Outcome.RETRY),
             (urllib.error.HTTPError("u", 400, "x", {}, None), Outcome.FAILED),
             (urllib.error.URLError(ConnectionRefusedError()), Outcome.RETRY),
-            (urllib.error.URLError(socket.timeout()), Outcome.UNKNOWN),
+            (urllib.error.URLError(TimeoutError()), Outcome.UNKNOWN),
             (TimeoutError(), Outcome.UNKNOWN),
         ]
         for exc, expected in cases:

@@ -1,6 +1,7 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static %}
+{% load i18n static reception %}
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin_calendar.css' %}">{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'js/calendar_live.js' %}" defer></script>{% endblock %}
 {% block breadcrumbs %}
 <div class="breadcrumbs">
   <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a> ›
@@ -10,37 +11,43 @@
 {% endblock %}
 {% block content %}
 <div class="cal-bar">
-  <a class="button" href="?view={{ mode }}&amp;date={{ prev_day|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}">‹</a>
-  <a class="button" href="?view={{ mode }}&amp;date={{ today|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}">{% translate "Today" %}</a>
-  <a class="button" href="?view={{ mode }}&amp;date={{ next_day|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}">›</a>
+  <nav class="cal-nav" aria-label="{% translate 'Change day' %}">
+    <a href="?view={{ mode }}&amp;date={{ prev_day|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}" aria-label="{% translate 'Previous' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <a href="?view={{ mode }}&amp;date={{ today|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}">{% translate "Today" %}</a>
+    <a href="?view={{ mode }}&amp;date={{ next_day|date:'Y-m-d' }}{% if provider %}&amp;provider={{ provider.pk }}{% endif %}" aria-label="{% translate 'Next' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+  </nav>
   <strong class="cal-title">{% if mode == "day" %}{{ day|date:"l j F Y" }}{% else %}{% translate "Week of" %} {{ columns.0.day|date:"j F Y" }}{% endif %}</strong>
   <form method="get" class="cal-form">
-    <input type="date" name="date" value="{{ day|date:'Y-m-d' }}">
-    <select name="view">
+    <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" aria-label="{% translate 'Date' %}">
+    <select name="view" aria-label="{% translate 'View' %}">
       <option value="day"{% if mode == "day" %} selected{% endif %}>{% translate "Day (all doctors)" %}</option>
       <option value="week"{% if mode == "week" %} selected{% endif %}>{% translate "Week (one doctor)" %}</option>
     </select>
-    <select name="provider">
+    <select name="provider" aria-label="{% translate 'Doctor' %}">
       {% for p in providers %}<option value="{{ p.pk }}"{% if p == provider %} selected{% endif %}>{{ p.display_name }}</option>{% endfor %}
     </select>
     <button type="submit" class="button">{% translate "Show" %}</button>
   </form>
-  <a class="button" href="{% url 'admin:scheduling_appointment_print_day' %}?date={{ day|date:'Y-m-d' }}{% if mode == "week" and provider %}&amp;provider={{ provider.pk }}{% endif %}" target="_blank" rel="noopener">{% translate "Print day list" %}</a>
-  {% if can_add %}<a class="button default" href="{{ quick_url }}?date={{ day|date:'Y-m-d' }}&amp;source=walk_in">{% translate "+ Walk-in" %}</a>{% endif %}
+  <div class="cal-actions">
+    <a class="button" href="{% url 'admin:scheduling_appointment_print_day' %}?date={{ day|date:'Y-m-d' }}{% if mode == "week" and provider %}&amp;provider={{ provider.pk }}{% endif %}" target="_blank" rel="noopener">{% translate "Print day list" %}</a>
+    {% if can_add %}<a class="button default" href="{{ quick_url }}?date={{ day|date:'Y-m-d' }}&amp;source=walk_in">{% translate "+ Walk-in" %}</a>{% endif %}
+  </div>
 </div>
 
 {% if columns %}
-<div class="cal-wrap">
+<div class="cal-wrap"{% if show_now %} data-now="{{ now_epoch }}" data-step="{{ step_minutes }}"{% endif %}>
 <table class="cal">
   <thead><tr>
     <th class="cal-time"></th>
     {% for col in columns %}
-    <th>{% if mode == "day" %}{{ col.label }}{% else %}<a href="?view=day&amp;date={{ col.day|date:'Y-m-d' }}">{{ col.day|date:"D j M" }}</a>{% endif %}</th>
+    <th><span class="cal-doc">{% if mode == "day" %}<span class="ini tone-{{ col.label|tone }}" aria-hidden="true">{{ col.label|initials }}</span>{% endif %}
+      <span>{% if mode == "day" %}{{ col.label }}{% else %}<a href="?view=day&amp;date={{ col.day|date:'Y-m-d' }}">{{ col.day|date:"D j M" }}</a>{% endif %}
+      <span class="cal-count">{% blocktranslate count n=col.count trimmed %}{{ n }} appointment{% plural %}{{ n }} appointments{% endblocktranslate %}</span></span></span></th>
     {% endfor %}
   </tr></thead>
   <tbody>
-  {% for row, cells in grid %}
-    <tr>
+  {% for row, cells, is_now in grid %}
+    <tr class="{% if row|time:'i' == '00' %}hour{% endif %}{% if is_now %} now{% endif %}"{% if show_now %} data-t="{{ row|date:'U' }}"{% endif %}>
       <th class="cal-time">{{ row|time:"H:i" }}</th>
       {% for cell in cells %}
         {% if cell.kind == "block" %}
@@ -49,7 +56,7 @@
             <a class="appt st-{{ a.status }}" href="{% url 'admin:scheduling_appointment_change' a.pk %}">
               <span class="t">{{ a.start_at|time:"H:i" }}–{{ a.end_at|time:"H:i" }}{% if a.queue_number %} · #{{ a.queue_number }}{% endif %}</span>
               <span class="n">{{ a.patient.full_name }}</span>
-              <span class="s">{{ a.service.name }} · {{ a.get_status_display }}</span>
+              <span class="s">{{ a.service.name }} · {% wait_badge a as wait %}{% if wait %}{{ wait }}{% else %}{{ a.get_status_display }}{% endif %}</span>
             </a>
             {% endfor %}
           </td>

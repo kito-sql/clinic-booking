@@ -324,6 +324,15 @@ class Appointment(models.Model):
             )
         return (current or 0) + 1
 
+    @property
+    def waiting_minutes(self) -> int | None:
+        """Minutes since the patient arrived, while they wait today (status "arrived"); else None."""
+        if self.status != self.Status.ARRIVED or self.arrived_at is None:
+            return None
+        if timezone.localtime(self.arrived_at).date() != timezone.localdate():
+            return None  # left "arrived" on an earlier day: not a live wait
+        return max(0, int((timezone.now() - self.arrived_at).total_seconds() // 60))
+
     def can_transition_to(self, new_status: str) -> bool:
         return new_status in self.TRANSITIONS.get(self.status, set())
 

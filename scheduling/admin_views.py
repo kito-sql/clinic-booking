@@ -26,7 +26,6 @@ from scheduling.models import Appointment, AvailabilityRule, ExtraHours, Provide
 from scheduling.services import SlotTaken, book_appointment
 from scheduling.slots import working_windows
 
-
 # --- calendar grid -------------------------------------------------------------------------------
 
 
@@ -50,6 +49,7 @@ class Column:
     provider: Provider
     day: date
     cells: list[Cell] = field(default_factory=list)
+    count: int = 0  # active (not cancelled) appointments in this column
 
 
 def _local(day: date, t: time) -> datetime:
@@ -101,6 +101,7 @@ def build_calendar(columns: list[Column], step_minutes: int) -> list[datetime]:
         col_off = [t for t in time_off if t.provider_id in (None, col.provider.pk)]
         col_appts = [a for a in appts if a.provider_id == col.provider.pk
                      and timezone.localtime(a.start_at).date() == col.day]
+        col.count = len(col_appts)
         midnight = _local(col.day, time.min)
         row_starts = [midnight + off for off in row_offsets]
         cells: list[Cell] = []
@@ -150,7 +151,13 @@ def calendar_view(model_admin, request):
         prev_day, next_day = day - timedelta(days=1), day + timedelta(days=1)
 
     rows = build_calendar(columns, clinic.slot_step_minutes) if columns else []
-    grid = [(row, [col.cells[i] for col in columns]) for i, row in enumerate(rows)]
+    # "Now" line: day view of today only. The row holding the current time is marked server-side;
+    # static/js/calendar_live.js draws the exact line and keeps it (and waiting times) current.
+    now = timezone.now()
+    show_now = mode == "day" and day == timezone.localdate()
+    step = timedelta(minutes=clinic.slot_step_minutes)
+    grid = [(row, [col.cells[i] for col in columns], show_now and row <= now < row + step)
+            for i, row in enumerate(rows)]
     context = {
         **model_admin.admin_site.each_context(request),
         "opts": model_admin.model._meta,
@@ -162,6 +169,9 @@ def calendar_view(model_admin, request):
         "next_day": next_day,
         "columns": columns,
         "grid": grid,
+        "show_now": show_now,
+        "now_epoch": int(now.timestamp()),
+        "step_minutes": clinic.slot_step_minutes,
         "providers": providers,
         "provider": provider,
         "can_add": model_admin.has_add_permission(request),

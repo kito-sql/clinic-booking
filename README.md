@@ -1,5 +1,7 @@
 # Clinic booking & reminders
 
+[![CI](https://github.com/kito-sql/clinic-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/kito-sql/clinic-booking/actions/workflows/ci.yml)
+
 Appointment booking and SMS reminders for a single private clinic in Tunisia.
 It is companion software, **not a medical record**: it stores only the patient's name, mobile number and SMS
 language, plus the appointment's time, service, doctor and status.
@@ -19,8 +21,8 @@ Everything runs in Docker: you do **not** need Python or PostgreSQL installed.
    [Git](https://git-scm.com/download/win). Open Docker Desktop once and finish its welcome screens.
 2. **Get the code**
    ```powershell
-   git clone https://github.com/kito-sql/EHR.git
-   cd EHR
+   git clone https://github.com/kito-sql/clinic-booking.git
+   cd clinic-booking
    ```
 3. **Create your settings file**
    ```powershell
@@ -145,6 +147,7 @@ The compiled `.mo` files are committed, so a deployment needs no extra step.
 | `patients/` | `Patient` (name, phone, SMS language) |
 | `scheduling/` | doctors, services, weekly availability, time off, appointments (with the double-booking constraint), slot engine (`slots.py`), booking operations (`services.py`), patient-link tokens, reception calendar |
 | `booking/` | public booking pages and patient links (templates in `booking/templates/booking/`) |
+| `DESIGN.md`, `PRODUCT.md` | visual system (colours, components, rules) and the design brief; read before changing any page |
 | `messaging/` | SMS reminders: rules, outbox, planner (`planner.py`), SMS wording (`texts.py`), dispatcher, channels (`channels/`: console, generic HTTP gateway, WhatsApp placeholder) |
 
 ## Dependencies
@@ -175,6 +178,8 @@ to avoid extra packages.
   and a printable ticket) → completed, or no-show / cancelled (cancellation reason from a fixed list).
   "Book follow-up" on an appointment, a soft warning when a patient already has an appointment that day,
   one-off extra hours per doctor, and a printable day list (no phone numbers on paper).
+  Today's list has All / Expected / Waiting / Seen tabs (Waiting is in queue order and shows how long each
+  patient has waited); the calendar shows a count per doctor and a line at the current time.
 * **SMS reminders (outbox).** Saving an appointment plans its messages in the same database transaction
   (`messaging/planner.py`): by default 24 h and 2 h before (*SMS reminders → Reminder rules*; an optional
   booking confirmation is off by default because each SMS costs money). Messages are only sent between

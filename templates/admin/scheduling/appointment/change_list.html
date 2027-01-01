@@ -1,5 +1,16 @@
 {% extends "admin/change_list.html" %}
-{% load i18n %}
+{% load i18n static %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'js/calendar_live.js' %}" defer></script>{% endblock %}
+{% block content_title %}{% if today_tabs %}<h1>{% translate "Today's list" %}</h1>
+<p class="page-sub">{% now "l j F" %}</p>{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block search %}
+{% if today_tabs %}
+<nav class="seg-tabs" aria-label="{% translate "Today's list" %}">
+  {% for tab in today_tabs %}<a href="{{ tab.url }}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }} <span class="c">{{ tab.count }}</span></a>{% endfor %}
+</nav>
+{% endif %}
+{{ block.super }}
+{% endblock %}
 {% block object-tools-items %}
   <li><a href="{% url 'admin:scheduling_appointment_calendar' %}">{% translate "Calendar" %}</a></li>
   {% if has_add_permission %}<li><a href="{% url 'admin:scheduling_appointment_quick' %}">{% translate "Quick booking" %}</a></li>{% endif %}

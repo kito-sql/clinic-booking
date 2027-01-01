@@ -3,10 +3,11 @@ from datetime import timedelta
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
-from django.template.response import TemplateResponse
 from django.db import IntegrityError, transaction
+from django.template.response import TemplateResponse
 from django.urls import path
 from django.utils import timezone
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from audit.admin_mixins import AuditedAdminMixin
@@ -15,6 +16,7 @@ from audit.services import log_event
 from core.admin_search import PhoneSearchMixin
 from scheduling.models import Appointment, AvailabilityRule, ExtraHours, Provider, Service, TimeOff
 from scheduling.services import cancel_appointment
+from scheduling.templatetags.reception import person, status_chip, wait_badge
 
 
 @admin.register(Service)
@@ -152,8 +154,8 @@ class AppointmentAdminForm(forms.ModelForm):
 @admin.register(Appointment)
 class AppointmentAdmin(PhoneSearchMixin, AuditedAdminMixin, admin.ModelAdmin):
     form = AppointmentAdminForm
-    list_display = ("start_at", "end_at", "provider", "patient_name", "patient_phone", "service", "status", "queue_number", "source")
-    list_display_links = ("start_at",)
+    list_display = ("when", "queue", "patient_name", "patient_phone", "provider", "service", "status_pill", "source")
+    list_display_links = ("when",)
     list_filter = (DayFilter, "status", "provider", "service", "source", "cancellation_reason")
     list_select_related = ("patient", "provider", "service")
     search_fields = ("patient__full_name",)
@@ -173,9 +175,69 @@ class AppointmentAdmin(PhoneSearchMixin, AuditedAdminMixin, admin.ModelAdmin):
     change_list_template = "admin/scheduling/appointment/change_list.html"
     change_form_template = "admin/scheduling/appointment/change_form.html"
 
+    # Tabs above today's list: (key, label, status filter in the query string).
+    TODAY_TABS = (
+        ("all", _("All"), {}),
+        ("expected", _("Expected"), {"status__in": "booked,confirmed"}),
+        ("waiting", _("Waiting"), {"status__exact": "arrived"}),
+        ("seen", _("Seen"), {"status__exact": "completed"}),
+    )
+
+    @admin.display(description=_("when"), ordering="start_at")
+    def when(self, obj):
+        start, end = timezone.localtime(obj.start_at), timezone.localtime(obj.end_at)
+        return format_html('{} <span class="when-t">{}–{}</span>',
+                           start.strftime("%d/%m/%Y"), start.strftime("%H:%M"), end.strftime("%H:%M"))
+
+    @admin.display(description=_("queue"), ordering="queue_number")
+    def queue(self, obj):
+        if obj.queue_number is None:
+            return "-"
+        wait = wait_badge(obj)
+        return format_html("#{} · {}", obj.queue_number, wait) if wait else f"#{obj.queue_number}"
+
+    def get_ordering(self, request):
+        if request.GET.get("status__exact") == Appointment.Status.ARRIVED:
+            return ["queue_number", "start_at"]  # the waiting room, in arrival order
+        return super().get_ordering(request)
+
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        if request.GET.get("day") == "today":
+            extra_context["today_tabs"] = self._today_tabs(request)
+        return super().changelist_view(request, extra_context)
+
+    def _today_tabs(self, request):
+        keep = request.GET.copy()
+        for key in ("status__exact", "status__in", "p"):
+            keep.pop(key, None)
+        base = Appointment.objects.filter(start_at__date=timezone.localdate())
+        provider = request.GET.get("provider__id__exact")
+        if provider and provider.isdigit():
+            base = base.filter(provider_id=int(provider))
+        current = {k: request.GET.get(k) for k in ("status__exact", "status__in") if request.GET.get(k)}
+        tabs = []
+        for _key, label, status_filter in self.TODAY_TABS:
+            query = keep.copy()
+            for k, v in status_filter.items():
+                query[k] = v
+            if "status__in" in status_filter:
+                count = base.filter(status__in=status_filter["status__in"].split(",")).count()
+            elif "status__exact" in status_filter:
+                count = base.filter(status=status_filter["status__exact"]).count()
+            else:
+                count = base.count()
+            tabs.append({"label": label, "count": count, "url": "?" + query.urlencode(),
+                         "active": current == status_filter})
+        return tabs
+
     @admin.display(description=_("patient"), ordering="patient__full_name")
     def patient_name(self, obj):
-        return obj.patient.full_name
+        return person(obj.patient.full_name)
+
+    @admin.display(description=_("status"), ordering="status")
+    def status_pill(self, obj):
+        return status_chip(obj)
 
     @admin.display(description=_("phone"))
     def patient_phone(self, obj):
