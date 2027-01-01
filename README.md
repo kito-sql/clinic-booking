@@ -19,8 +19,8 @@ Everything runs in Docker: you do **not** need Python or PostgreSQL installed.
    [Git](https://git-scm.com/download/win). Open Docker Desktop once and finish its welcome screens.
 2. **Get the code**
    ```powershell
-   git clone https://github.com/kito-sql/EHR.git
-   cd EHR
+   git clone https://github.com/kito-sql/clinic-booking.git
+   cd clinic-booking
    ```
 3. **Create your settings file**
    ```powershell
