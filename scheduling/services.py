@@ -23,7 +23,6 @@ from scheduling.models import Appointment, Provider, Service
 from scheduling.slots import is_slot_free
 from scheduling.tokens import issue_token, revoke_tokens
 
-
 RETRYABLE_SQLSTATES = {"40P01", "40001"}  # deadlock_detected, serialization_failure
 MAX_ATTEMPTS = 3
 

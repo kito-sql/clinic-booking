@@ -7,10 +7,10 @@ settings.MESSAGE_CHANNELS. No database change is needed: OutboundMessage.channel
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 
-class Outcome(str, Enum):
+class Outcome(StrEnum):
     SENT = "sent"          # accepted by the gateway
     RETRY = "retry"        # definitely NOT sent (e.g. connection refused, HTTP 5xx/429): safe to retry
     FAILED = "failed"      # rejected for good (e.g. invalid number, bad credentials)

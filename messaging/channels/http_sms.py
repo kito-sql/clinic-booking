@@ -94,7 +94,7 @@ class HttpSmsChannel(BaseChannel):
                 return SendResult(Outcome.UNKNOWN, error="timeout")
             # DNS failure, connection refused/reset before sending: the gateway never got it.
             return SendResult(Outcome.RETRY, error=f"network: {type(reason).__name__}")
-        except (TimeoutError, socket.timeout):
+        except TimeoutError:
             # Timed out while waiting for the answer: the gateway may already have sent it.
             return SendResult(Outcome.UNKNOWN, error="timeout waiting for gateway")
         message_id = ""

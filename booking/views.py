@@ -22,10 +22,10 @@ from django.views.decorators.http import require_http_methods
 
 from audit.models import AuditEvent
 from audit.services import log_event
+from booking.forms import PatientDetailsForm
 from core.models import ClinicSettings
 from core.net import client_ip
 from core.ratelimit import allow
-from booking.forms import PatientDetailsForm
 from scheduling.models import Appointment, Provider, Service
 from scheduling.services import SlotTaken, TooManyBookings, book_appointment, cancel_appointment, reschedule_appointment
 from scheduling.slots import Slot, available_slots, group_by_local_date, merge_any_provider

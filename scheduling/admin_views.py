@@ -26,7 +26,6 @@ from scheduling.models import Appointment, AvailabilityRule, ExtraHours, Provide
 from scheduling.services import SlotTaken, book_appointment
 from scheduling.slots import working_windows
 
-
 # --- calendar grid -------------------------------------------------------------------------------
 
 

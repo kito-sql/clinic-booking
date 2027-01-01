@@ -10,12 +10,12 @@ Devices are enrolled by an admin under "TOTP devices" (it shows a QR code to sca
 
 from __future__ import annotations
 
+from django import forms
 from django.conf import settings
+from django.contrib.admin.forms import AdminAuthenticationForm
+from django.utils.translation import gettext_lazy as _
 from django_otp import user_has_device
 from django_otp.forms import OTPAuthenticationFormMixin
-from django.contrib.admin.forms import AdminAuthenticationForm
-from django import forms
-from django.utils.translation import gettext_lazy as _
 
 
 def two_factor_required(user) -> bool:

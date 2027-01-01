@@ -3,8 +3,8 @@ from datetime import timedelta
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
-from django.template.response import TemplateResponse
 from django.db import IntegrityError, transaction
+from django.template.response import TemplateResponse
 from django.urls import path
 from django.utils import timezone
 from django.utils.html import format_html
@@ -217,7 +217,7 @@ class AppointmentAdmin(PhoneSearchMixin, AuditedAdminMixin, admin.ModelAdmin):
             base = base.filter(provider_id=int(provider))
         current = {k: request.GET.get(k) for k in ("status__exact", "status__in") if request.GET.get(k)}
         tabs = []
-        for key, label, status_filter in self.TODAY_TABS:
+        for _key, label, status_filter in self.TODAY_TABS:
             query = keep.copy()
             for k, v in status_filter.items():
                 query[k] = v
