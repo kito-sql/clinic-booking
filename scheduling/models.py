@@ -222,6 +222,7 @@ class Appointment(models.Model):
         ordering = ["start_at"]
         verbose_name = _("appointment")
         verbose_name_plural = _("appointments")
+        permissions = [("report_appointment", "Can view the monthly report")]
         indexes = [models.Index(fields=["provider", "start_at"])]
         constraints = [
             models.CheckConstraint(condition=models.Q(end_at__gt=models.F("start_at")), name="appt_end_after_start"),

@@ -1,0 +1,64 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{# Manager's monthly report. Data: scheduling/reports.py (counts only, no patient data). #}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a> › {{ title }}
+</div>
+{% endblock %}
+{% block content_title %}
+<div class="page-head"><div>
+  <h1>{{ title }}</h1>
+  <p class="page-sub">{{ month|date:"F Y" }}</p>
+</div></div>
+{% endblock %}
+{% block content %}
+<nav class="today-bar" aria-label="{% translate 'Month' %}">
+  {% if previous %}<a class="btn" href="?month={{ previous|date:'Y-m' }}">{% translate "Previous month" %}</a>{% endif %}
+  {% if next %}<a class="btn" href="?month={{ next|date:'Y-m' }}">{% translate "Next month" %}</a>{% endif %}
+</nav>
+
+<section class="stats" aria-label="{% translate 'Appointments' %}">
+  <div class="card stat"><div class="stat-head"><span>{% translate "Appointments" %}</span></div><div class="stat-num">{{ totals.total }}</div></div>
+  <div class="card stat"><div class="stat-head"><span>{% translate "Seen" %}</span></div><div class="stat-num">{{ totals.seen }}</div></div>
+  <div class="card stat"><div class="stat-head"><span>{% translate "No-shows" %}</span></div><div class="stat-num">{{ totals.no_show }}</div>
+    {% if totals.no_show_rate is not None %}<div class="stat-sub">{{ totals.no_show_rate }}% {% translate "of finished appointments" %}</div>{% endif %}</div>
+  <div class="card stat"><div class="stat-head"><span>{% translate "Cancellations" %}</span></div><div class="stat-num">{{ totals.cancelled }}</div></div>
+</section>
+
+<div class="today-grid">
+  <section class="card card-table" aria-labelledby="h-doctors">
+    <header class="card-head"><h2 id="h-doctors">{% translate "By doctor" %}</h2></header>
+    {% if doctors %}
+    <div class="table-scroll"><table class="mt">
+      <thead><tr>
+        {% translate "doctor" as h_doctor %}
+        <th scope="col">{{ h_doctor|capfirst }}</th><th scope="col">{% translate "Appointments" %}</th><th scope="col">{% translate "Seen" %}</th>
+        <th scope="col">{% translate "No-shows" %}</th><th scope="col">{% translate "Cancellations" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for d in doctors %}
+        <tr><th scope="row">{{ d.provider__display_name }}</th><td>{{ d.total }}</td><td>{{ d.seen }}</td>
+          <td>{{ d.no_show }}{% if d.no_show_rate is not None %} ({{ d.no_show_rate }}%){% endif %}</td><td>{{ d.cancelled }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="empty">{% translate "No appointments this month." %}</p>{% endif %}
+  </section>
+
+  <div class="today-side">
+    <section class="card card-table" aria-labelledby="h-sms">
+      <header class="card-head"><h2 id="h-sms">{% translate "SMS messages" %}</h2></header>
+      {% if messages_by_status %}
+      <table class="mt"><tbody>{% for m in messages_by_status %}<tr><th scope="row">{{ m.label|capfirst }}</th><td>{{ m.n }}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p class="empty">{% translate "No SMS this month." %}</p>{% endif %}
+    </section>
+    {% if reasons %}
+    <section class="card card-table" aria-labelledby="h-reasons">
+      <header class="card-head"><h2 id="h-reasons">{% translate "Cancellation reasons" %}</h2></header>
+      <table class="mt"><tbody>{% for r in reasons %}<tr><th scope="row">{{ r.label|capfirst }}</th><td>{{ r.n }}</td></tr>{% endfor %}</tbody></table>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -7,7 +7,7 @@ medical record. See README.md for scope and architecture; this file is the brief
   minute, without an account. Success: they finish without help and trust the page is the clinic's.
 - **Reception** runs the day from the staff dashboard: calendar, walk-ins and phone bookings, arrivals
   and queue numbers, printed day list. Success: the next action is always one click from the home page.
-- **Manager** reads; reports arrive in milestone (d).
+- **Manager** reads, and follows the month on the Reports page: appointments, no-shows, cancellations, SMS.
 
 Constraints that bind every design: no third-party fonts, scripts, CDNs or analytics on patient pages
 (data stays in Tunisia); pages work without JavaScript; staff pages stay standard Django admin controls;
