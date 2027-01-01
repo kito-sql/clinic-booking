@@ -1,5 +1,5 @@
 # DEVELOPMENT stack: database + Django dev server with live code reload.
-# Production compose file (with Caddy, gunicorn, backups) arrives in milestone (e): deploy/.
+# Production: deploy/compose.prod.yml, see docs/RUNBOOK.md.
 services:
   db:
     image: postgres:17-bookworm

@@ -1,10 +1,10 @@
 """
 Send due SMS reminders.
 
-Production: run by a systemd timer every 2 minutes (deploy/systemd/, milestone e):
-    python manage.py dispatch_messages
-Development: keep it running in a loop:
+Keep it running in a loop (the "dispatcher" service, in development and production):
     python manage.py dispatch_messages --loop 60
+Or run one pass by hand:
+    python manage.py dispatch_messages
 """
 
 import time
@@ -20,7 +20,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--loop", type=int, default=0, metavar="SECONDS",
-                            help="Keep running, one pass every SECONDS (development).")
+                            help="Keep running, one pass every SECONDS.")
 
     def handle(self, *args, **options):
         while True:
