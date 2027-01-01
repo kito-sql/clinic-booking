@@ -1,0 +1,93 @@
+# PRODUCTION stack. Usage and maintenance: docs/RUNBOOK.md
+# Only the proxy is reachable from outside; the app and the database have no published ports.
+name: clinic-prod
+
+x-app: &app
+  image: clinic-booking:prod
+  build:
+    context: ..
+    target: app
+  env_file: .env
+  environment:
+    POSTGRES_HOST: db
+    POSTGRES_PORT: "5432"
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set it in deploy/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?set it in deploy/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in deploy/.env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck: # over TCP: the server used during initialisation only listens on a socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+    logging: *logging
+
+  # Runs once per start: database changes, then the rate-limit table.
+  migrate:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && python manage.py createcachetable"
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    <<: *app
+    # No access log: it would record patient links.
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import os, urllib.request
+          host = os.environ["DJANGO_ALLOWED_HOSTS"].split(",")[0]
+          urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8000/healthz", headers={"Host": host}), timeout=4)
+      interval: 15s
+      start_period: 20s
+      start_interval: 1s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  dispatcher:
+    <<: *app
+    command: python manage.py dispatch_messages --loop 60
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  web:
+    image: clinic-booking-web:prod
+    build:
+      context: ..
+      target: web
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set it in deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  dbdata:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,19 @@
+# HTTPS certificates are obtained and renewed automatically for SITE_ADDRESS.
+# No access log: patient links (/m/<code>) must not end up in log files.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	handle_path /static/* {
+		root * /srv/static
+		header Cache-Control "public, max-age=3600"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+
+	handle {
+		# Caddy replaces X-Forwarded-For sent by clients, so rate limits see the real address.
+		reverse_proxy app:8000
+	}
+
+	header -Server
+}
